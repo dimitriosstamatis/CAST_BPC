@@ -1,0 +1,4 @@
+// This file is intentionally empty.
+// The schema was split into auth.prisma, step1.prisma, step2.prisma,
+// step3.prisma, step4.prisma, and main.prisma (generator + datasource).
+// A monolithic copy was added here by mistake (commit ad5555e) and has been removed.

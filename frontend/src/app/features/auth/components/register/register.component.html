@@ -1,0 +1,61 @@
+<div class="auth-container">
+    <div class="auth-card">
+        <div class="auth-header">
+            <h1>Create Account</h1>
+            <p>Join STPA Analysis (Registration is currently disabled)</p>
+        </div>
+
+        <form [formGroup]="registerForm" (ngSubmit)="onSubmit()" class="auth-form">
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" formControlName="username" placeholder="Enter your username"
+                    [class.error]="registerForm.get('username')?.invalid && registerForm.get('username')?.touched" />
+                <div class="error-message"
+                    *ngIf="registerForm.get('username')?.invalid && registerForm.get('username')?.touched">
+                    {{ getErrorMessage('username') }}
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" formControlName="password" placeholder="Enter your password"
+                    [class.error]="registerForm.get('password')?.invalid && registerForm.get('password')?.touched" />
+                <div class="error-message"
+                    *ngIf="registerForm.get('password')?.invalid && registerForm.get('password')?.touched">
+                    {{ getErrorMessage('password') }}
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="confirmPassword">Confirm Password</label>
+                <input type="password" id="confirmPassword" formControlName="confirmPassword"
+                    placeholder="Confirm your password"
+                    [class.error]="(registerForm.get('confirmPassword')?.invalid || registerForm.errors?.['passwordMismatch']) && registerForm.get('confirmPassword')?.touched" />
+                <div class="error-message"
+                    *ngIf="(registerForm.get('confirmPassword')?.invalid || registerForm.errors?.['passwordMismatch']) && registerForm.get('confirmPassword')?.touched">
+                    {{ getErrorMessage('confirmPassword') }}
+                </div>
+            </div>
+
+            <button type="submit" class="auth-button" [disabled]="registerForm.invalid || isLoading">
+                <span *ngIf="!isLoading">Create Account</span>
+                <span *ngIf="isLoading" class="loading-spinner">
+                    <svg viewBox="0 0 24 24" width="20" height="20">
+                        <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2" fill="none"
+                            stroke-dasharray="31.416" stroke-dashoffset="31.416">
+                            <animate attributeName="stroke-dasharray" dur="2s" values="0 31.416;15.708 15.708;0 31.416"
+                                repeatCount="indefinite" />
+                            <animate attributeName="stroke-dashoffset" dur="2s" values="0;-15.708;-31.416"
+                                repeatCount="indefinite" />
+                        </circle>
+                    </svg>
+                    Creating Account...
+                </span>
+            </button>
+        </form>
+
+        <div class="auth-footer">
+            <p>Already have an account? <a routerLink="/login">Sign in here</a></p>
+        </div>
+    </div>
+</div>

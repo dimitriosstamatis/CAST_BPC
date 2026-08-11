@@ -1,0 +1,122 @@
+<div class="style-palette">
+    <div class="palette-header">
+        <div class="header-title">
+            <svg viewBox="0 0 24 24" width="18" height="18">
+                <path
+                    d="M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9c.83 0 1.5-.67 1.5-1.5 0-.39-.15-.74-.39-1.01-.23-.26-.38-.61-.38-.99 0-.83.67-1.5 1.5-1.5H16c2.76 0 5-2.24 5-5 0-4.42-4.03-8-9-8zm-5.5 9c-.83 0-1.5-.67-1.5-1.5S5.67 9 6.5 9 8 9.67 8 10.5 7.33 12 6.5 12zm3-4C8.67 8 8 7.33 8 6.5S8.67 5 9.5 5s1.5.67 1.5 1.5S10.33 8 9.5 8zm5 0c-.83 0-1.5-.67-1.5-1.5S13.67 5 14.5 5s1.5.67 1.5 1.5S15.33 8 14.5 8zm3 4c-.83 0-1.5-.67-1.5-1.5S16.67 9 17.5 9s1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"
+                    fill="currentColor" />
+            </svg>
+            <span>Styling</span>
+        </div>
+    </div>
+
+    <div class="palette-content" *ngIf="selectedNodes.length > 0">
+        <!-- Fill Section -->
+        <div class="style-section">
+            <div class="section-header">
+                <span>Fill</span>
+            </div>
+            <div class="color-grid">
+                <div *ngFor="let color of fillColors" class="color-swatch" [style.background-color]="color"
+                    [class.selected]="currentStyle.fillColor === color && !mixedValues['fillColor']"
+                    [class.mixed]="mixedValues['fillColor']" (click)="applyStyle('fillColor', color)">
+                </div>
+            </div>
+        </div>
+
+        <!-- Border Section -->
+        <div class="style-section">
+            <div class="section-header">
+                <span>Border</span>
+            </div>
+            <div class="border-controls">
+                <div class="color-grid">
+                    <div *ngFor="let color of borderColors" class="color-swatch" [style.background-color]="color"
+                        [class.selected]="currentStyle.borderColor === color && !mixedValues['borderColor']"
+                        [class.mixed]="mixedValues['borderColor']" (click)="applyStyle('borderColor', color)">
+                    </div>
+                </div>
+
+                <div class="control-row">
+                    <div class="control-label">Width:</div>
+                    <div class="control-options">
+                        <button *ngFor="let width of borderWidths" class="option-button"
+                            [class.selected]="currentStyle.borderWidth === width && !mixedValues['borderWidth']"
+                            [class.mixed]="mixedValues['borderWidth']" (click)="applyStyle('borderWidth', width)">
+                            {{width}}
+                        </button>
+                    </div>
+                </div>
+
+                <div class="control-row">
+                    <div class="control-label">Style:</div>
+                    <div class="control-options">
+                        <button *ngFor="let style of borderStyles" class="option-button border-style"
+                            [class.selected]="currentStyle.borderStyle === style && !mixedValues['borderStyle']"
+                            [class.mixed]="mixedValues['borderStyle']" [class.solid]="style === 'solid'"
+                            [class.dashed]="style === 'dashed'" [class.dotted]="style === 'dotted'"
+                            (click)="applyStyle('borderStyle', style)">
+                        </button>
+                    </div>
+                </div>
+
+                <div class="control-row">
+                    <div class="control-label">Radius:</div>
+                    <div class="control-options">
+                        <button *ngFor="let radius of borderRadii" class="option-button"
+                            [class.selected]="currentStyle.borderRadius === radius && !mixedValues['borderRadius']"
+                            [class.mixed]="mixedValues['borderRadius']" (click)="applyStyle('borderRadius', radius)">
+                            {{radius}}
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Text Section -->
+        <div class="style-section">
+            <div class="section-header">
+                <span>Text</span>
+            </div>
+            <div class="text-controls">
+                <div class="color-grid">
+                    <div *ngFor="let color of textColors" class="color-swatch" [style.background-color]="color"
+                        [class.selected]="currentStyle.textColor === color && !mixedValues['textColor']"
+                        [class.mixed]="mixedValues['textColor']" (click)="applyStyle('textColor', color)">
+                    </div>
+                </div>
+
+                <div class="control-row">
+                    <div class="control-label">Size:</div>
+                    <div class="control-options">
+                        <button *ngFor="let size of fontSizes" class="option-button"
+                            [class.selected]="currentStyle.fontSize === size && !mixedValues['fontSize']"
+                            [class.mixed]="mixedValues['fontSize']" (click)="applyStyle('fontSize', size)">
+                            {{size}}
+                        </button>
+                    </div>
+                </div>
+
+                <div class="control-row">
+                    <div class="control-label">Format:</div>
+                    <div class="control-options">
+                        <button class="option-button format-button"
+                            [class.selected]="currentStyle.fontWeight === 'bold' && !mixedValues['fontWeight']"
+                            [class.mixed]="mixedValues['fontWeight']" (click)="toggleFontWeight()">
+                            <strong>B</strong>
+                        </button>
+                        <button class="option-button format-button"
+                            [class.selected]="currentStyle.fontStyle === 'italic' && !mixedValues['fontStyle']"
+                            [class.mixed]="mixedValues['fontStyle']" (click)="toggleFontStyle()">
+                            <em>I</em>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="no-selection" *ngIf="selectedNodes.length === 0">
+        <p>Select a node to edit its style</p>
+    </div>
+</div>

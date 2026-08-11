@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <title>STPA Visualizor</title>
+  <base href="/">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/env.js"></script>
+  <!-- <link rel="icon" type="image/x-icon" href="favicon.ico"> -->
+
+  <!-- Start Single Page Apps for GitHub Pages -->
+  <script type="text/javascript">
+    // Single Page Apps for GitHub Pages
+    // https://github.com/rafgraph/spa-github-pages
+    // This script checks to see if a redirect is present in the query string,
+    // converts it back into the correct url and adds it to the
+    // browser's history using window.history.replaceState(...),
+    // which won't cause the browser to attempt to load the new url.
+    (function (l) {
+      if (l.search[1] === '/') {
+        var decoded = l.search.slice(1).split('&').map(function (s) {
+          return s.replace(/~and~/g, '&')
+        }).join('?');
+        window.history.replaceState(null, null,
+          l.pathname.slice(0, -1) + decoded + l.hash
+        );
+      }
+    }(window.location))
+  </script>
+  <!-- End Single Page Apps for GitHub Pages -->
+
+  <!-- One-time localStorage cleanup after deployment -->
+  <script type="text/javascript">
+    // Clear localStorage once after deployment
+    // Change the version number when you want to trigger cleanup again
+    const CLEANUP_VERSION = 'v1.0.0';
+    const CLEANUP_FLAG = 'stpa_localstorage_cleaned_' + CLEANUP_VERSION;
+
+    if (!localStorage.getItem(CLEANUP_FLAG)) {
+      // Clear all localStorage data
+      localStorage.clear();
+
+      // Set flag to prevent running again
+      localStorage.setItem(CLEANUP_FLAG, 'true');
+
+      console.log('localStorage cleared for deployment ' + CLEANUP_VERSION);
+    }
+  </script>
+  <!-- End localStorage cleanup -->
+</head>
+
+<body>
+  <app-root></app-root>
+</body>
+
+</html>

@@ -1,0 +1,276 @@
+<div class="app-container">
+    <!-- Sidebar - only show when authenticated -->
+    <div class="sidebar" [class.collapsed]="!isSidebarOpen" *ngIf="isAuthenticated$ | async">
+        <div class="sidebar-header">
+            <div class="logo-container">
+                <svg *ngIf="!isSidebarOpen" class="small-logo" viewBox="0 0 24 24">
+                    <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" stroke="currentColor" fill="none"
+                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                <h2 *ngIf="isSidebarOpen" class="sidebar-title">
+                    CAST Analysis
+                </h2>
+            </div>
+            <button class="toggle-button" (click)="toggleSidebar()">
+                <svg viewBox="0 0 24 24" width="16" height="16">
+                    <path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z" fill="currentColor" *ngIf="isSidebarOpen" />
+                    <path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z" fill="currentColor"
+                        *ngIf="!isSidebarOpen" />
+                </svg>
+            </button>
+        </div>
+
+        <!-- Main Navigation -->
+        <nav class="sidebar-nav">
+            <div class="nav-section">
+                <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }"
+                    class="nav-item">
+                    <svg class="nav-icon" viewBox="0 0 24 24">
+                        <path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z" fill="currentColor" />
+                    </svg>
+                    <span *ngIf="isSidebarOpen">Overview</span>
+                </a>
+
+                <!-- System Analysis Section -->
+                <div class="nav-group">
+                    <div class="nav-group-header">
+                        <svg class="nav-icon" viewBox="0 0 24 24">
+                            <path
+                                d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zM6 20V4h7v5h5v11H6z"
+                                fill="currentColor" />
+                        </svg>
+                        <span *ngIf="isSidebarOpen" class="nav-group-title">Step 1 · System Analysis</span>
+                    </div>
+
+                    <div class="nav-group-items">
+                        <a routerLink="/cast/step1/system-project" routerLinkActive="active" class="nav-item">
+                            <span *ngIf="isSidebarOpen">System & Project</span>
+                        </a>
+                        <a routerLink="/cast/step1/losses" routerLinkActive="active" class="nav-item">
+                            <span *ngIf="isSidebarOpen">Losses</span>
+                        </a>
+                        <a routerLink="/cast/step1/hazards" routerLinkActive="active" class="nav-item">
+                            <span *ngIf="isSidebarOpen">Hazards</span>
+                        </a>
+                        <a routerLink="/cast/step1/safety-constraints" routerLinkActive="active" class="nav-item">
+                            <span *ngIf="isSidebarOpen">Safety Constraints</span>
+                        </a>
+                        <a [routerLink]="['/', selectedProjectId || 1, 'cast', 'step1', 'proximate-events']"
+                            routerLinkActive="active" class="nav-item">
+                            <span *ngIf="isSidebarOpen">Proximate Events</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Control Structure Section - only show if user has projects -->
+                <div class="nav-group" *ngIf="hasProjects$ | async">
+                    <div class="nav-group-header">
+                        <svg class="nav-icon" viewBox="0 0 24 24">
+                            <path d="M3 3h18v2H3zm0 16h18v2H3zm0-8h18v2H3z" fill="currentColor" />
+                        </svg>
+                        <span *ngIf="isSidebarOpen" class="nav-group-title">Step 2 · Control Structure</span>
+                    </div>
+
+                    <div class="nav-group-items">
+                        <a [routerLink]="['/', selectedProjectId || 1, 'cast', 'step2', 'control-structure']"
+                            routerLinkActive="active" class="nav-item">
+                            <span *ngIf="isSidebarOpen">Control Structure Graph</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Component Analysis Section - only show if user has projects -->
+                <div class="nav-group" *ngIf="hasProjects$ | async">
+                    <div class="nav-group-header">
+                        <svg class="nav-icon" viewBox="0 0 24 24">
+                            <path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z" fill="currentColor" />
+                        </svg>
+                        <span *ngIf="isSidebarOpen" class="nav-group-title">Step 3 · Component Analysis</span>
+                    </div>
+
+                    <div class="nav-group-items">
+                        <a
+                            [routerLink]="['/', selectedProjectId || 1, 'cast', 'step3', 'component-analysis']"
+                            routerLinkActive="active"
+                            class="nav-item"
+                        >
+                            <span *ngIf="isSidebarOpen">Component Analysis</span>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="nav-group" *ngIf="hasProjects$ | async">
+                    <div class="nav-group-header">
+                        <svg class="nav-icon" viewBox="0 0 24 24">
+                            <path d="M22 11V3h-7v3H9V3H2v8h7V8h2v10h4v3h7v-8h-7v3h-2V8h2v3z" fill="currentColor" />
+                        </svg>
+                        <span *ngIf="isSidebarOpen" class="nav-group-title">Step 4 · Control Structure Flaws</span>
+                    </div>
+
+                    <div class="nav-group-items">
+
+                        <a [routerLink]="['/', selectedProjectId || 1, 'cast', 'step4', 'systemic-factors']"
+                            routerLinkActive="active" class="nav-item">
+                            <span *ngIf="isSidebarOpen">Systemic Factors</span>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="nav-group" *ngIf="hasProjects$ | async">
+                    <div class="nav-group-header">
+                        <svg class="nav-icon" viewBox="0 0 24 24">
+                            <path d="M16 6l2.29 2.29-4.88 4.88-4-4L2 16.59 3.41 18l6-6 4 4 6.29-6.29L22 12V6z" fill="currentColor" />
+                        </svg>
+                        <span *ngIf="isSidebarOpen" class="nav-group-title">Step 5 · Improvement Program</span>
+                    </div>
+
+                    <div class="nav-group-items">
+
+                        <a [routerLink]="['/', selectedProjectId || 1, 'cast', 'step5', 'recommendations']"
+                            routerLinkActive="active" class="nav-item">
+                            <span *ngIf="isSidebarOpen">Recommendations</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- No Projects Message -->
+                <div class="nav-group no-projects-message" *ngIf="!(hasProjects$ | async) && isSidebarOpen">
+                    <div class="nav-group-content">
+                        <svg class="nav-icon info-icon" viewBox="0 0 24 24">
+                            <path
+                                d="M11 7h2v2h-2zm0 4h2v6h-2zm1-9C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"
+                                fill="currentColor" />
+                        </svg>
+                        <span class="nav-group-title">Create a project first to access the Control Structure</span>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Bottom actions section -->
+        <div class="sidebar-divider"></div>
+        <div class="sidebar-bottom" *ngIf="isAuthenticated$ | async">
+            <div class="nav-section exchange-actions">
+                <div class="exchange-buttons-row" *ngIf="isSidebarOpen; else collapsedExchange">
+                    <button class="nav-button" [class.active]="showReportPanel"
+                        (click)="toggleReportPanel()">Print</button>
+                </div>
+                <ng-template #collapsedExchange>
+                    <div class="collapsed-exchange-icon">
+                        <svg viewBox="0 0 24 24" width="20" height="20">
+                            <path d="M7 7h10l-3-3m0 16l3-3H7m0 0 3 3m-3-3 3-3" stroke="currentColor" stroke-width="1.6"
+                                fill="none" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                    </div>
+                </ng-template>
+
+                <!-- Report actions -->
+                <div class="exchange-panel" *ngIf="showReportPanel && isSidebarOpen">
+                    <div class="panel-title">Print Report</div>
+                    <div class="import-mode">
+                        <label><input type="radio" name="reportMode" [(ngModel)]="reportMode" value="full"> Full
+                            report</label>
+                        <label><input type="radio" name="reportMode" [(ngModel)]="reportMode" value="modular"> Modular
+                            report</label>
+                    </div>
+                    <div class="import-mode">
+                        <select [(ngModel)]="reportProjectId">
+                            <option [ngValue]="null" disabled>Select project</option>
+                            <option *ngFor="let p of userProjectsList" [ngValue]="p.id">{{ p.name }}</option>
+                        </select>
+                    </div>
+                    <div class="import-mode">
+                        <input type="text" [(ngModel)]="reportFileName" [placeholder]="getSuggestedReportName()" />
+                    </div>
+                    <div class="scope-grid" *ngIf="reportMode === 'modular'">
+                        <label><input type="checkbox" [(ngModel)]="reportSteps.step1"> Step 1</label>
+                        <label><input type="checkbox" [(ngModel)]="reportSteps.step2"> Step 2</label>
+                        <label><input type="checkbox" [(ngModel)]="reportSteps.step3"> Step 3</label>
+                        <label><input type="checkbox" [(ngModel)]="reportSteps.step4"> Step 4</label>
+                        <label><input type="checkbox" [(ngModel)]="reportSteps.step5"> Step 5</label>
+                    </div>
+                    <div class="exchange-buttons">
+                        <button class="nav-button secondary" (click)="onGenerateReport()">Download PDF</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- User profile at bottom of sidebar -->
+        <div class="sidebar-footer" *ngIf="isSidebarOpen">
+            <div class="user-profile">
+                <div class="avatar">
+                    <ng-container *ngIf="userName$ | async as userName; else defaultAvatar">
+                        {{ userName.charAt(0).toUpperCase() }}
+                    </ng-container>
+                    <ng-template #defaultAvatar>U</ng-template>
+                </div>
+                <div class="user-info">
+                    <div class="user-name">
+                        <ng-container *ngIf="userName$ | async as userName; else noUser">
+                            {{ userName }}
+                        </ng-container>
+                        <ng-template #noUser>User</ng-template>
+                    </div>
+                    <div class="user-email">Logged in</div>
+                </div>
+                <button class="logout-button" (click)="logout()" title="Logout">
+                    <svg viewBox="0 0 24 24" width="16" height="16">
+                        <path
+                            d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"
+                            fill="currentColor" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="main-content" [class.sidebar-expanded]="isSidebarOpen && (isAuthenticated$ | async)"
+        [class.sidebar-collapsed]="!isSidebarOpen || !(isAuthenticated$ | async)">
+        <!-- Top Bar - only show when authenticated -->
+        <div class="topbar" *ngIf="isAuthenticated$ | async">
+            <div class="topbar-left">
+                <h1 class="page-title">{{ currentPageTitle }}</h1>
+
+                <!-- Project Dropdown - only show on control structure and unsafe control actions page -->
+                <div
+                    class="project-dropdown-topbar"
+                    *ngIf="(isControlStructurePage() || isProximateEventsPage() || isComponentAnalysisPage()  || isSystemicFactorsPage() || isRecommendationsPage()) && (hasProjects$ | async)"
+                >
+                    <select
+                        [(ngModel)]="selectedProjectId"
+                        (change)="onProjectChange($event)"
+                        class="project-select-topbar"
+                    >
+                        <option value="" disabled>Select Project</option>
+                        <option *ngFor="let project of userProjects$ | async" [value]="project.id">
+                            {{ project.name }}
+                        </option>
+                    </select>
+                    <span style="margin-left: 10px; color: #6b7280; font-size: 13px;">Project</span>
+                </div>
+            </div>
+            <div class="topbar-right">
+                <button class="icon-button" (click)="logout()" title="Logout">
+                    <svg viewBox="0 0 24 24" width="20" height="20">
+                        <path
+                            d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"
+                            fill="currentColor" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Main Content Area -->
+        <div class="content-wrapper">
+            <router-outlet></router-outlet>
+        </div>
+
+    </div>
+
+    <!-- Global Toast Notification -->
+    <div class="toast" [class.show]="(toast$ | async)?.show" [ngClass]="(toast$ | async)?.severity">
+        {{ (toast$ | async)?.message }}
+    </div>
+
+</div>

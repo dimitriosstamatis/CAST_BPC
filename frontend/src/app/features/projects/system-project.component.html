@@ -1,0 +1,213 @@
+<div class="container">
+    <div class="page-header">
+        <h2>System &amp; Project</h2>
+        <button class="add-button" (click)="showSystemModal = true">+ Add System</button>
+    </div>
+
+    <div *ngIf="systems.length === 0" class="empty-state">
+        No systems found. Create one to get started.
+    </div>
+
+    <div class="system-group" *ngFor="let system of systems" [class.open]="isSystemExpanded(system.id)">
+
+        <div class="system-head" (click)="toggleSystem(system.id)">
+            <div class="system-head-left">
+                <svg class="chevron" viewBox="0 0 24 24" width="20" height="20">
+                    <path d="M7 10l5 5 5-5z" fill="currentColor" />
+                </svg>
+                <div>
+                    <div class="system-title">{{ system.name }}</div>
+                    <div class="system-sub">{{ projectsForSystem(system.id).length }} project(s)</div>
+                </div>
+            </div>
+            <div class="system-head-actions" (click)="$event.stopPropagation()">
+                <button class="edit-button" (click)="editSystem(system)">Edit</button>
+                <button class="delete-button" (click)="deleteSystem(system)">Delete</button>
+            </div>
+        </div>
+
+        <div class="system-body" *ngIf="isSystemExpanded(system.id)">
+
+            <dl class="field-list">
+                <div class="field-row">
+                    <dt>Description</dt>
+                    <dd>{{ system.description }}</dd>
+                </div>
+                <div class="field-row">
+                    <dt>Boundary</dt>
+                    <dd>{{ system.systemBoundary }}</dd>
+                </div>
+                <div class="field-row">
+                    <dt>Environment Context</dt>
+                    <dd>{{ system.environmentContext || 'N/A' }}</dd>
+                </div>
+            </dl>
+
+            <div class="projects-subhead">
+                <h4>Projects</h4>
+                <button class="add-button small" (click)="addProjectForSystem(system)">+ Add Project</button>
+            </div>
+
+            <div class="project-card" *ngFor="let project of projectsForSystem(system.id)">
+                <div class="project-card-body">
+                    <div class="project-title">{{ project.name }}</div>
+                    <div class="project-desc">{{ project.description }}</div>
+                </div>
+                <div class="project-card-actions">
+                    <button class="edit-button" (click)="editProject(project)">Edit</button>
+                    <button class="delete-button" (click)="deleteProject(project)">Delete</button>
+                </div>
+            </div>
+
+            <div *ngIf="projectsForSystem(system.id).length === 0" class="empty-state compact">
+                No projects for this system yet.
+            </div>
+        </div>
+    </div>
+
+    <!-- System Modal -->
+    <div *ngIf="showSystemModal" class="modal">
+        <div class="modal-backdrop" (click)="showSystemModal = false"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>{{ editingSystem ? 'Edit System' : 'Add System' }}</h3>
+                <button class="close-button" (click)="showSystemModal = false">×</button>
+            </div>
+
+            <div class="modal-body">
+                <form [formGroup]="systemForm" (ngSubmit)="saveSystem()">
+                    <div class="form-group">
+                        <label for="systemName">Name</label>
+                        <input type="text" id="systemName" formControlName="name" placeholder="Enter system name">
+                        <div *ngIf="systemForm.get('name')?.invalid && systemForm.get('name')?.touched"
+                            class="error-message">
+                            Name is required
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="systemDescription">Description</label>
+                        <textarea id="systemDescription" formControlName="description"
+                            placeholder="Describe the system"></textarea>
+                        <div *ngIf="systemForm.get('description')?.invalid && systemForm.get('description')?.touched"
+                            class="error-message">
+                            Description is required
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="systemBoundary">Boundary</label>
+                        <input type="text" id="systemBoundary" formControlName="systemBoundary"
+                            placeholder="Define the system boundary">
+                        <div *ngIf="systemForm.get('systemBoundary')?.invalid && systemForm.get('systemBoundary')?.touched"
+                            class="error-message">
+                            Boundary is required
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="environmentContext">Environment Context</label>
+                        <textarea id="environmentContext" formControlName="environmentContext"
+                            placeholder="Describe the environment where this system operates (optional)"></textarea>
+                    </div>
+                </form>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-cancel" (click)="showSystemModal = false">Cancel</button>
+                <button type="submit" class="btn btn-primary" [disabled]="systemForm.invalid" (click)="saveSystem()">
+                    {{ editingSystem ? 'Update' : 'Create' }}
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Project Modal -->
+    <div *ngIf="showProjectModal" class="modal">
+        <div class="modal-backdrop" (click)="showProjectModal = false"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>{{ editingProject ? 'Edit Project' : 'Add Project' }}</h3>
+                <button class="close-button" (click)="showProjectModal = false">×</button>
+            </div>
+
+            <div class="modal-body">
+                <form [formGroup]="projectForm" (ngSubmit)="saveProject()">
+                    <div class="form-group">
+                        <label for="projectName">Name</label>
+                        <input type="text" id="projectName" formControlName="name" placeholder="Enter project name">
+                        <div *ngIf="projectForm.get('name')?.invalid && projectForm.get('name')?.touched"
+                            class="error-message">
+                            Name is required
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="projectSystem">System</label>
+                        <select id="projectSystem" formControlName="systemId">
+                            <option value="">Select a system</option>
+                            <option *ngFor="let system of systems" [value]="system.id">{{ system.name }}</option>
+                        </select>
+                        <div *ngIf="projectForm.get('systemId')?.invalid && projectForm.get('systemId')?.touched"
+                            class="error-message">
+                            System is required
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="projectDescription">Description</label>
+                        <textarea id="projectDescription" formControlName="description"
+                            placeholder="Describe the project"></textarea>
+                        <div *ngIf="projectForm.get('description')?.invalid && projectForm.get('description')?.touched"
+                            class="error-message">
+                            Description is required
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-cancel" (click)="showProjectModal = false">Cancel</button>
+                <button type="submit" class="btn btn-primary" [disabled]="projectForm.invalid" (click)="saveProject()">
+                    {{ editingProject ? 'Update' : 'Create' }}
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div *ngIf="showDeleteModal && deleteTarget" class="modal">
+        <div class="modal-backdrop" (click)="cancelDelete()"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Confirm Deletion</h3>
+                <button class="close-button" (click)="cancelDelete()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to delete this {{ deleteTarget.type }}?</p>
+                <p>
+                    <strong>{{ deleteTarget.name }}</strong>
+                </p>
+                <div class="warning-text">This action cannot be undone.</div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-cancel" (click)="cancelDelete()">Cancel</button>
+                <button class="btn btn-danger" (click)="confirmDelete()">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" [class.show]="showToast">
+        <div class="toast-content">
+            <div class="toast-icon success">✓</div>
+            <div class="toast-message">{{ toastMessage }}</div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" *ngIf="loading">
+        <div class="loading-spinner"></div>
+        <p>Loading...</p>
+    </div>
+</div>

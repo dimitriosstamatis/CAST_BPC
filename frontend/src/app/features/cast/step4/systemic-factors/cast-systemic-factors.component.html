@@ -1,0 +1,121 @@
+<div class="container">
+    <div class="page-header">
+        <div class="header-title">
+            <h2>Identify Control Structure Flaws</h2>
+            <app-step-status *ngIf="projectId" [projectId]="projectId" [step]="castStep"></app-step-status>
+        </div>
+        <div class="search-filter-container">
+            <button class="add-button" (click)="openAddCategory()">+ Add Category</button>
+        </div>
+    </div>
+
+    <ng-container *ngIf="(categories$ | async) as categories">
+        <div class="factor-group" *ngFor="let category of categories; trackBy: trackByCategory">
+            <div class="factor-group-header">
+                <h4>{{ category.name }}</h4>
+                <div class="group-actions">
+                    <button class="add-button small" (click)="openAddFactor(category.id)">+ Add</button>
+                    <button class="edit-button" (click)="editCategory(category)">Edit</button>
+                    <button class="delete-button" (click)="deleteCategory(category)">Delete</button>
+                </div>
+            </div>
+
+            <div class="factor-group-body">
+                <ng-container *ngIf="category.factors?.length; else emptyFactors">
+                    <div class="section-card" *ngFor="let factor of category.factors; trackBy: trackByFactor">
+                        <div class="section-card-main">
+                            <h5>{{ factor.name }}</h5>
+                            <p>{{ factor.description }}</p>
+                        </div>
+                        <div class="section-card-actions">
+                            <button class="edit-button" (click)="editFactor(factor)">Edit</button>
+                            <button class="delete-button" (click)="deleteFactor(factor)">Delete</button>
+                        </div>
+                    </div>
+                </ng-container>
+                <ng-template #emptyFactors>
+                    <div class="empty-state compact">
+                        <p>No factors in this category.</p>
+                    </div>
+                </ng-template>
+            </div>
+        </div>
+
+        <div class="empty-state" *ngIf="!categories.length">
+            <p>No categories yet. Add a category to get started.</p>
+        </div>
+    </ng-container>
+
+    <!-- Category Modal -->
+    <div class="modal" *ngIf="showCategoryModal$ | async">
+        <div class="modal-backdrop" (click)="closeCategoryModal()"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>{{ editingCategoryId ? 'Edit Category' : 'Add Category' }}</h3>
+                <button type="button" class="close-button" (click)="closeCategoryModal()">×</button>
+            </div>
+            <form [formGroup]="categoryForm" (ngSubmit)="saveCategory()">
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label>Category name</label>
+                        <input type="text" formControlName="name" placeholder="e.g. Regulatory / Oversight" />
+                    </div>
+                    <div class="form-group">
+                        <label>Description (optional)</label>
+                        <textarea formControlName="description"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-cancel" (click)="closeCategoryModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary" [disabled]="categoryForm.invalid">
+                        {{ editingCategoryId ? 'Save' : 'Add Category' }}
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Factor Modal -->
+    <div class="modal" *ngIf="showFactorModal$ | async">
+        <div class="modal-backdrop" (click)="closeFactorModal()"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>{{ editingFactorId ? 'Edit Factor' : 'New Factor' }}</h3>
+                <button type="button" class="close-button" (click)="closeFactorModal()">×</button>
+            </div>
+            <form [formGroup]="factorForm" (ngSubmit)="saveFactor()">
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label>Name</label>
+                        <input type="text" formControlName="name" />
+                    </div>
+                    <div class="form-group">
+                        <label>Description</label>
+                        <textarea formControlName="description"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-cancel" (click)="closeFactorModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary" [disabled]="factorForm.invalid">
+                        {{ editingFactorId ? 'Save' : 'Create' }}
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <!-- Toast -->
+    <ng-container *ngIf="showToast$ | async">
+        <div class="toast show">
+            <div class="toast-content">
+                <ng-container *ngIf="toastMessage$ | async as message">
+                    <div class="toast-icon"
+                        [ngClass]="{ success: message.includes('success'), error: !message.includes('success') }">
+                        <span *ngIf="message.includes('success')">✓</span>
+                        <span *ngIf="!message.includes('success')">✗</span>
+                    </div>
+                    <div class="toast-message">{{ message }}</div>
+                </ng-container>
+            </div>
+        </div>
+    </ng-container>
+</div>

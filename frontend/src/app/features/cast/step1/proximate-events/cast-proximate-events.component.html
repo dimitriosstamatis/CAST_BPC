@@ -1,0 +1,184 @@
+<div class="container wide">
+    <!-- Page header -->
+    <div class="page-header">
+        <div class="header-title">
+            <h2>Proximate Events</h2>
+            <span class="count-pill">{{ events.length }} events</span>
+            <app-step-status *ngIf="projectId" [projectId]="projectId" [step]="castStep"></app-step-status>
+
+        </div>
+        <div class="search-filter-container">
+            <button class="add-button" *ngIf="hasValidProject" (click)="openAddModal()">+ Add Event</button>
+        </div>
+    </div>
+
+    <p *ngIf="loading$ | async" class="muted">Loading…</p>
+
+    <div class="content-grid" *ngIf="hasValidProject">
+
+        <!-- LINKS: Timeline-Liste -->
+        <div class="list-panel">
+            <div class="list-header">
+                <h3>Event sequence</h3>
+                <span class="count-pill">{{ events.length }}</span>
+            </div>
+
+            <div class="timeline">
+                <div class="tl-event" *ngFor="let event of events" [class.is-failure]="!!event.type">
+                    <div class="tl-time">{{ event.phase }}</div>
+                    <div class="tl-dot"></div>
+                    <div class="tl-card" [class.selected]="event.id === selectedEvent?.id" (click)="selectEvent(event)">
+                        <h4>
+                            {{ event.name }}
+                            <span class="badge danger" *ngIf="event.type">{{ event.type | titlecase }}</span>
+                        </h4>
+                        <p>{{ event.description }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- RECHTS: Detail-Panel -->
+        <div class="detail-panel" *ngIf="selectedEvent as event">
+            <div class="detail-header">
+                <h3>{{ event.name }}</h3>
+                <div class="detail-actions">
+                    <button class="edit-button" (click)="openEditModal(event)">Edit</button>
+                    <button class="delete-button" (click)="deleteEvent(event)">Delete</button>
+                </div>
+            </div>
+            <div class="detail-meta">
+                <span><b>Phase:</b> {{ event.phase }}</span>
+                <span *ngIf="event.type"><b>Type:</b> {{ event.type | titlecase }}</span>
+            </div>
+
+            <div class="section" *ngIf="event.description">
+                <div class="section-header">
+                    <h4>Description</h4>
+                </div>
+                <p class="muted">{{ event.description }}</p>
+            </div>
+
+            <div class="section">
+                <div class="section-header">
+                    <h4>Technical Failures</h4>
+                    <button class="add-button small" (click)="openTfModal(event)">+ Add</button>
+                </div>
+                <div class="section-card" *ngFor="let tf of event.technicalFailures">
+                    <div class="tf-card-head">
+                        <h5>{{ tf.name }}</h5>
+                        <div class="detail-actions">
+                            <button class="edit-button" (click)="openTfEditModal(event, tf)">Edit</button>
+                            <button class="delete-button" (click)="deleteTf(event, tf)">Delete</button>
+                        </div>
+                    </div>
+                    <p>{{ tf.description }}</p>
+                </div>
+                <p class="muted" *ngIf="!event.technicalFailures?.length">No technical failures yet.</p>
+            </div>
+
+            <div class="section" *ngIf="event.violatedConstraints?.length">
+                <div class="section-header">
+                    <h4>Violated Safety Constraints</h4>
+                </div>
+                <div class="section-card" *ngFor="let sc of event.violatedConstraints">
+                    <h5>{{ sc.name }}</h5>
+                    <p>{{ sc.description }}</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="detail-panel detail-empty" *ngIf="!selectedEvent">
+            <p class="muted">No events found. Add a new event to get started. </p>
+        </div>
+        <div class="empty-state" *ngIf="!hasValidProject">
+            <p>No project selected. Create a project in System &amp; Project first.</p>
+        </div>
+    </div>
+</div>
+
+<div class="modal open" *ngIf="showAddModal">
+    <div class="modal-content">
+        <h3>{{ editingEvent ? 'Edit Event' : 'Add Event' }}</h3>
+
+        <form [formGroup]="eventForm" (ngSubmit)="saveEvent()">
+            <label>Name
+                <input type="text" formControlName="name" />
+            </label>
+            <small class="error" *ngIf="eventForm.get('name')?.touched && eventForm.get('name')?.invalid">
+                Name is required.
+            </small>
+
+            <label>Phase
+                <input type="text" formControlName="phase" />
+            </label>
+
+            <label>Type
+                <select formControlName="type">
+                    <option [ngValue]="null">None</option>
+                    <option value="GAP">Gap</option>
+                    <option value="FAILURE">Failure</option>
+                    <option value="LOSS">Loss</option>
+                </select>
+            </label>
+
+            <label>Description
+                <textarea formControlName="description"></textarea>
+            </label>
+
+            <div class="section" formArrayName="technicalFailures">
+                <div class="section-header">
+                    <h4>Technical Failures</h4>
+                    <button type="button" class="add-button small" (click)="addTechnicalFailure()">+ Add</button>
+                </div>
+
+                <div class="tf-row" *ngFor="let tf of technicalFailures.controls; let i = index" [formGroupName]="i">
+                    <input type="text" formControlName="name" placeholder="Enter failure name" />
+                    <input type="text" formControlName="description" placeholder="Describe the failure" />
+                    <button type="button" class="btn btn-secondary" (click)="removeTechnicalFailure(i)">Remove</button>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-header">
+                    <h4>Violated Safety Constraints</h4>
+                </div>
+                <div class="checkbox-list">
+                    <label class="checkbox-row" *ngFor="let c of availableConstraints$ | async">
+                        <input type="checkbox" [checked]="isConstraintSelected(c.id)"
+                            (change)="toggleConstraintId(c.id, $event)" />
+                        <span>{{ c.name }}</span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" class="btn btn-secondary" (click)="closeAddModal()">Cancel</button>
+                <button type="submit" class="btn btn-primary">Save</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="modal open" *ngIf="showTfModal">
+    <div class="modal-content">
+        <h3>{{ tfEditing ? 'Edit Technical Failure' : 'Add Technical Failure' }}</h3>
+        <form [formGroup]="tfForm" (ngSubmit)="saveTf()">
+            <label>Name
+                <input type="text" formControlName="name" />
+            </label>
+            <small class="error" *ngIf="tfForm.get('name')?.touched && tfForm.get('name')?.invalid">
+                Name is required.
+            </small>
+
+            <label>Description
+                <textarea formControlName="description"></textarea>
+            </label>
+
+            <div class="modal-actions">
+                <button type="button" class="btn btn-secondary" (click)="closeTfModal()">Cancel</button>
+                <button type="submit" class="btn btn-primary">Save</button>
+            </div>
+        </form>
+    </div>
+</div>

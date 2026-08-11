@@ -1,0 +1,47 @@
+<div class="auth-container">
+    <div class="auth-card">
+        <div class="auth-header">
+            <h1>Welcome Back</h1>
+            <p>Sign in to your STPA Analysis account</p>
+            <!-- <p class="credentials-hint">Use username: <strong>stpaTest</strong> and password:
+                <strong>stpaTest123</strong>
+            </p> -->
+        </div>
+
+        <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="auth-form">
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" formControlName="username" placeholder="Enter your username" />
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" formControlName="password" placeholder="Enter your password" />
+            </div>
+
+            <div class="error-message" *ngIf="error$ | async as error">
+                {{ error }}
+            </div>
+
+            <button type="submit" class="auth-button" [disabled]="isLoading$ | async">
+                <span *ngIf="!(isLoading$ | async)">Sign In</span>
+                <span *ngIf="isLoading$ | async" class="loading-spinner">
+                    <svg viewBox="0 0 24 24" width="20" height="20">
+                        <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2" fill="none"
+                            stroke-dasharray="31.416" stroke-dashoffset="31.416">
+                            <animate attributeName="stroke-dasharray" dur="2s" values="0 31.416;15.708 15.708;0 31.416"
+                                repeatCount="indefinite" />
+                            <animate attributeName="stroke-dashoffset" dur="2s" values="0;-15.708;-31.416"
+                                repeatCount="indefinite" />
+                        </circle>
+                    </svg>
+                    Signing In...
+                </span>
+            </button>
+        </form>
+
+        <div class="auth-footer">
+            <p>Don't have an account? <a routerLink="/register">Sign up here</a></p>
+        </div>
+    </div>
+</div>

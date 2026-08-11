@@ -1,0 +1,105 @@
+<div class="container">
+    <div class="page-header">
+        <div class="header-title">
+            <h2>Create Improvement Program</h2>
+            <span class="count-pill">{{ count$ | async }}</span>
+            <app-step-status *ngIf="projectId" [projectId]="projectId" [step]="castStep"></app-step-status>
+        </div>
+        <button class="add-button" (click)="openAdd()">+ Add Recommendation</button>
+    </div>
+
+    <ng-container *ngIf="(groups$ | async) as groups">
+        <div class="rec-group" *ngFor="let group of groups; trackBy: trackByGroup">
+            <h3 class="group-heading">{{ componentName(group.componentId) }}</h3>
+            <div class="card-grid">
+                <div class="card" *ngFor="let rec of group.recommendations; trackBy: trackByRec">
+                    <h3>{{ rec.name }}</h3>
+                    <p class="card-desc">{{ rec.description }}</p>
+                    <div class="card-badges">
+                        <span class="badge cat" *ngIf="rec.componentId">{{ componentName(rec.componentId) }}</span>
+                        <span class="badge factor" *ngFor="let f of rec.systemicFactors">{{ f.name }}</span>
+                    </div>
+                    <div class="card-actions">
+                        <button class="edit-button" (click)="edit(rec)">Edit</button>
+                        <button class="delete-button" (click)="delete(rec)">Delete</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="empty-state" *ngIf="!groups.length">
+            <p>No recommendations yet. Add one to start the improvement program.</p>
+        </div>
+    </ng-container>
+
+    <!-- Recommendation Modal -->
+    <div class="modal" *ngIf="showModal$ | async">
+        <div class="modal-backdrop" (click)="closeModal()"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>{{ editingId ? 'Edit Recommendation' : 'New Recommendation' }}</h3>
+                <button type="button" class="close-button" (click)="closeModal()">×</button>
+            </div>
+            <form [formGroup]="form" (ngSubmit)="save()">
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label>Name</label>
+                        <input type="text" formControlName="name" maxlength="255"/>
+                    </div>
+                    <div class="form-group">
+                        <label>Description</label>
+                        <textarea formControlName="description" maxlength="255"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Component</label>
+                        <select formControlName="componentId">
+                            <option value="">General (no specific component)</option>
+                            <option *ngFor="let c of components" [value]="c.id">{{ c.name }}</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Addressed systemic factors</label>
+                        <div class="factor-picker" *ngIf="(categories$ | async) as categories">
+                            <ng-container *ngFor="let category of categories">
+                                <div class="factor-picker-category" *ngIf="category.factors?.length">
+                                    <span class="factor-picker-heading">{{ category.name }}</span>
+                                    <label class="factor-option" *ngFor="let factor of category.factors">
+                                        <input type="checkbox"
+                                               [checked]="isFactorSelected(factor.id)"
+                                               (change)="toggleFactor(factor.id)" />
+                                        {{ factor.name }}
+                                    </label>
+                                </div>
+                            </ng-container>
+                            <p class="factor-picker-empty" *ngIf="!categories.length">
+                                No systemic factors defined yet (Step 4).
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-cancel" (click)="closeModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary" [disabled]="form.invalid">
+                        {{ editingId ? 'Save' : 'Create' }}
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <ng-container *ngIf="showToast$ | async">
+        <div class="toast show">
+            <div class="toast-content">
+                <ng-container *ngIf="toastMessage$ | async as message">
+                    <div class="toast-icon"
+                        [ngClass]="{ success: message.includes('success'), error: !message.includes('success') }">
+                        <span *ngIf="message.includes('success')">✓</span>
+                        <span *ngIf="!message.includes('success')">✗</span>
+                    </div>
+                    <div class="toast-message">{{ message }}</div>
+                </ng-container>
+            </div>
+        </div>
+    </ng-container>
+</div>

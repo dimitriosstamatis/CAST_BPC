@@ -1,0 +1,680 @@
+# ------------------------------------------------------
+# THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
+# ------------------------------------------------------
+
+type UserType {
+  id: Int!
+  username: String!
+  role: String!
+}
+
+type AuthResponseType {
+  userId: Float!
+  username: String!
+  accessToken: String!
+  refreshToken: String!
+  accessTokenExpiresAt: DateTime!
+  user: UserType
+}
+
+"""
+A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date-time format.
+"""
+scalar DateTime
+
+type RegisterResponseType {
+  id: Int!
+  username: String!
+}
+
+type CastSafetyConstraintType {
+  id: Int!
+  name: String!
+  description: String
+  violated: Boolean!
+  createdAt: DateTime!
+  updatedAt: DateTime!
+  projectId: Int!
+  hazards: [CastHazardType!]
+}
+
+type CastHazardType {
+  id: Int!
+  name: String!
+  description: String
+  createdAt: DateTime!
+  updatedAt: DateTime!
+  projectId: Int!
+  losses: [CastLossType!]
+  parentId: Int
+  parent: CastHazardType
+  children: [CastHazardType!]
+  safetyConstraints: [CastSafetyConstraintType!]
+}
+
+type CastLossType {
+  id: Int!
+  name: String!
+  description: String
+  createdAt: DateTime!
+  updatedAt: DateTime!
+  projectId: Int!
+  hazards: [CastHazardType!]
+}
+
+type CastTechnicalFailureType {
+  id: Int!
+  name: String!
+  description: String
+  createdAt: DateTime!
+  updatedAt: DateTime!
+  eventId: Int!
+}
+
+type CastProximateEventType {
+  id: Int!
+  name: String!
+  description: String
+  phase: String!
+  order: Int!
+  type: CastEventType
+  createdAt: DateTime!
+  updatedAt: DateTime!
+  projectId: Int!
+  violatedConstraints: [CastSafetyConstraintType!]
+  technicalFailures: [CastTechnicalFailureType!]
+}
+
+enum CastEventType {
+  GAP
+  FAILURE
+  LOSS
+}
+
+type ProjectType {
+  id: Float!
+  name: String!
+  description: String
+  createdAt: DateTime!
+  updatedAt: DateTime!
+  systemId: Int!
+  userRole: ProjectRole
+}
+
+"""Project role enum"""
+enum ProjectRole {
+  PROJECT_ADMIN
+  ANALYST
+  GUEST
+}
+
+type SystemType {
+  id: Int!
+  name: String!
+  description: String
+  systemBoundary: String!
+  environmentContext: String
+  createdAt: DateTime!
+  updatedAt: DateTime!
+  projects: [ProjectType!]
+}
+
+type ProcessVariableRange {
+  min: Float!
+  max: Float!
+}
+
+type ProcessVariable {
+  name: String!
+  description: String!
+  type: String!
+  possibleValues: [String!]
+  possibleRanges: [ProcessVariableRange!]
+}
+
+type NodeStyle {
+  fillColor: String!
+  borderColor: String!
+  borderWidth: Float!
+  borderRadius: Float!
+  borderStyle: String!
+  textColor: String!
+  fontSize: Float!
+  fontWeight: String!
+  fontStyle: String!
+}
+
+type ExtendedNode {
+  id: ID!
+  name: String!
+  type: String!
+  projectId: Int!
+  x: Float
+  y: Float
+  width: Float
+  height: Float
+  processVariables: [ProcessVariable!]
+  controlAlgorithm: String
+  style: NodeStyle
+  collapsed: Boolean
+  wasUpdated: Boolean
+}
+
+type ConnectionPoint {
+  x: Float!
+  y: Float!
+  position: String!
+  index: Int
+}
+
+type LinkRoute {
+  x: Float!
+  y: Float!
+}
+
+type LinkBendPoint {
+  x: Float!
+  y: Float!
+  index: Int!
+}
+
+type Link {
+  id: ID!
+  label: String
+  source: String!
+  target: String!
+  sourcePoint: ConnectionPoint
+  targetPoint: ConnectionPoint
+  type: String!
+  route: [LinkRoute!]
+  bendPoints: [LinkBendPoint!]
+  wasUpdated: Boolean
+}
+
+type ControlStructureState {
+  nodes: [ExtendedNode!]!
+  links: [Link!]!
+  deletedNodeIds: [String!]!
+  deletedLinkIds: [String!]!
+  showGrid: Boolean!
+  lastSaved: String
+}
+
+type CastControlStructureType {
+  id: String!
+  data: ControlStructureState!
+  projectId: Int!
+  createdAt: DateTime!
+  updatedAt: DateTime!
+}
+
+type CastResponsibilityType {
+  id: String!
+  name: String!
+  description: String
+}
+
+type CastFlawType {
+  title: String!
+  description: String
+}
+
+type CastComponentAnalysisType {
+  id: String!
+  componentId: String!
+  status: CastAnalysisStatus!
+  responsibilities: [CastResponsibilityType!]
+  contributions: [CastFlawType!]
+  processModelFlaws: [CastFlawType!]
+  contextualFactors: String
+  projectId: Int!
+  createdAt: DateTime!
+  updatedAt: DateTime!
+}
+
+enum CastAnalysisStatus {
+  OPEN
+  ANALYZED
+}
+
+type CastSystemicFactorType {
+  id: Int!
+  name: String!
+  description: String
+  createdAt: DateTime!
+  updatedAt: DateTime!
+  categoryId: Int!
+}
+
+type CastSystemicCategoryType {
+  id: Int!
+  name: String!
+  description: String
+  createdAt: DateTime!
+  updatedAt: DateTime!
+  projectId: Int!
+  factors: [CastSystemicFactorType!]
+}
+
+type CastRecommendationType {
+  id: Int!
+  name: String!
+  description: String
+  componentId: String
+  createdAt: DateTime!
+  updatedAt: DateTime!
+  projectId: Int!
+  systemicFactors: [CastSystemicFactorType!]
+}
+
+type CastStepStatusType {
+  id: Int!
+  step: CastStep!
+  done: Boolean!
+  projectId: Int!
+  createdAt: DateTime!
+  updatedAt: DateTime!
+}
+
+enum CastStep {
+  BASIC_INFO
+  CONTROL_STRUCTURE
+  COMPONENT_ANALYSIS
+  SYSTEMIC_FACTORS
+  RECOMMENDATIONS
+}
+
+type CastStepSummaryType {
+  step: CastStep!
+  done: Boolean!
+  hasData: Boolean!
+}
+
+type CastProjectOverviewType {
+  projectId: Int!
+  steps: [CastStepSummaryType!]!
+}
+
+input ProcessVariableRangeInput {
+  min: Float!
+  max: Float!
+}
+
+input ProcessVariableInput {
+  name: String!
+  description: String!
+  type: String!
+  possibleValues: [String!]
+  possibleRanges: [ProcessVariableRangeInput!]
+}
+
+input NodeStyleInput {
+  fillColor: String!
+  borderColor: String!
+  borderWidth: Float!
+  borderRadius: Float!
+  borderStyle: String!
+  textColor: String!
+  fontSize: Float!
+  fontWeight: String!
+  fontStyle: String!
+}
+
+input ExtendedNodeInput {
+  id: ID!
+  name: String!
+  type: String!
+  projectId: Int!
+  x: Float
+  y: Float
+  width: Float
+  height: Float
+  processVariables: [ProcessVariableInput!]
+  controlAlgorithm: String
+  style: NodeStyleInput
+  collapsed: Boolean
+  wasUpdated: Boolean
+}
+
+input ConnectionPointInput {
+  x: Float!
+  y: Float!
+  position: String!
+  index: Int
+}
+
+input LinkRouteInput {
+  x: Float!
+  y: Float!
+}
+
+input LinkBendPointInput {
+  x: Float!
+  y: Float!
+  index: Int!
+}
+
+input LinkInput {
+  id: ID!
+  label: String
+  source: String!
+  target: String!
+  sourcePoint: ConnectionPointInput
+  targetPoint: ConnectionPointInput
+  type: String!
+  route: [LinkRouteInput!]
+  bendPoints: [LinkBendPointInput!]
+  wasUpdated: Boolean
+}
+
+input ControlStructureStateInput {
+  nodes: [ExtendedNodeInput!]!
+  links: [LinkInput!]!
+  deletedNodeIds: [String!]!
+  deletedLinkIds: [String!]!
+  showGrid: Boolean!
+  lastSaved: String
+}
+
+type Query {
+  castLosses: [CastLossType!]!
+  castLoss(id: Int!, projectId: Int!): CastLossType
+  castLossesByProjectId(projectId: Int!): [CastLossType!]!
+  castHazards: [CastHazardType!]!
+  castHazard(id: Int!, projectId: Int!): CastHazardType
+  castHazardsByProjectId(projectId: Int!): [CastHazardType!]!
+  castSafetyConstraints: [CastSafetyConstraintType!]!
+  castSafetyConstraint(id: Int!, projectId: Int!): CastSafetyConstraintType
+  castSafetyConstraintsByProjectId(projectId: Int!): [CastSafetyConstraintType!]!
+  castProximateEvents: [CastProximateEventType!]!
+  castProximateEvent(id: Int!, projectId: Int!): CastProximateEventType
+  castProximateEventsByProjectId(projectId: Int!): [CastProximateEventType!]!
+  systems: [SystemType!]!
+  userSystems: [SystemType!]!
+  system(id: Int!): SystemType
+  projects: [ProjectType!]!
+  project(id: Int!): ProjectType
+  projectsForSystem(systemId: Int!): [ProjectType!]!
+  userProjects: [ProjectType!]!
+  castControlStructureByProjectId(projectId: Int!): CastControlStructureType
+  castControlStructure(id: String!, projectId: Int!): CastControlStructureType
+  castComponentAnalysesByProjectId(projectId: Int!): [CastComponentAnalysisType!]!
+  castComponentAnalysis(id: String!, projectId: Int!): CastComponentAnalysisType
+  castComponentAnalysisByComponent(projectId: Int!, componentId: String!): CastComponentAnalysisType
+  castSystemicCategoriesByProjectId(projectId: Int!): [CastSystemicCategoryType!]!
+  castRecommendationsByProjectId(projectId: Int!): [CastRecommendationType!]!
+  castStepStatusesByProjectId(projectId: Int!): [CastStepStatusType!]!
+  castOverview: [CastProjectOverviewType!]!
+  castProjectOverview(projectId: Int!): CastProjectOverviewType
+}
+
+type Mutation {
+  createCastLoss(input: CastLossCreateInput!): CastLossType!
+  updateCastLoss(input: CastLossUpdateInput!): CastLossType!
+  deleteCastLoss(id: Int!, projectId: Int!): CastLossType!
+  createCastHazard(input: CastHazardCreateInput!): CastHazardType!
+  updateCastHazard(input: CastHazardUpdateInput!): CastHazardType!
+  deleteCastHazard(id: Int!, projectId: Int!): CastHazardType!
+  createCastSafetyConstraint(input: CastSafetyConstraintCreateInput!): CastSafetyConstraintType!
+  updateCastSafetyConstraint(input: CastSafetyConstraintUpdateInput!): CastSafetyConstraintType!
+  deleteCastSafetyConstraint(id: Int!, projectId: Int!): CastSafetyConstraintType!
+  createCastProximateEvent(input: CastProximateEventCreateInput!): CastProximateEventType!
+  updateCastProximateEvent(input: CastProximateEventUpdateInput!): CastProximateEventType!
+  deleteCastProximateEvent(id: Int!, projectId: Int!): CastProximateEventType!
+  createSystem(input: SystemCreateInput!): SystemType!
+  updateSystem(input: SystemUpdateInput!): SystemType!
+  deleteSystem(id: Int!): SystemType!
+  createProject(input: ProjectCreateInput!): ProjectType!
+  updateProject(input: ProjectUpdateInput!): ProjectType!
+  deleteProject(id: Int!): ProjectType!
+  login(input: LoginInput!): AuthResponseType!
+  register(input: RegisterInput!): RegisterResponseType!
+  refreshTokens(input: RefreshTokenInput!): AuthResponseType!
+  logout: Boolean!
+  assignProjectRole(input: ProjectRoleInput!): Boolean!
+  removeProjectRole(input: ProjectRoleInput!): Boolean!
+  createOrUpdateCastControlStructure(input: CastControlStructureCreateInput!): CastControlStructureType!
+  updateCastControlStructure(input: CastControlStructureUpdateInput!): CastControlStructureType!
+  deleteCastControlStructure(input: CastControlStructureCreateInput!): CastControlStructureType!
+  createCastComponentAnalysis(input: CastComponentAnalysisCreateInput!): CastComponentAnalysisType!
+  updateCastComponentAnalysis(input: CastComponentAnalysisUpdateInput!): CastComponentAnalysisType!
+  deleteCastComponentAnalysis(id: String!, projectId: Int!): CastComponentAnalysisType!
+  createCastSystemicCategory(input: CastSystemicCategoryCreateInput!): CastSystemicCategoryType!
+  updateCastSystemicCategory(input: CastSystemicCategoryUpdateInput!): CastSystemicCategoryType!
+  deleteCastSystemicCategory(id: Int!, projectId: Int!): CastSystemicCategoryType!
+  createCastSystemicFactor(input: CastSystemicFactorCreateInput!): CastSystemicFactorType!
+  updateCastSystemicFactor(input: CastSystemicFactorUpdateInput!): CastSystemicFactorType!
+  deleteCastSystemicFactor(id: Int!, projectId: Int!): CastSystemicFactorType!
+  createCastRecommendation(input: CastRecommendationCreateInput!): CastRecommendationType!
+  updateCastRecommendation(input: CastRecommendationUpdateInput!): CastRecommendationType!
+  deleteCastRecommendation(id: Int!, projectId: Int!): CastRecommendationType!
+  setCastStepDone(input: SetCastStepDoneInput!): CastStepStatusType!
+}
+
+input CastLossCreateInput {
+  name: String!
+  description: String
+  projectId: Int!
+  hazardIds: [Int!]
+}
+
+input CastLossUpdateInput {
+  name: String
+  description: String
+  projectId: Int
+  hazardIds: [Int!]
+  id: Int!
+}
+
+input CastHazardCreateInput {
+  name: String!
+  description: String
+  projectId: Int!
+  parentId: Int
+  lossIds: [Int!]
+}
+
+input CastHazardUpdateInput {
+  name: String
+  description: String
+  projectId: Int
+  parentId: Int
+  lossIds: [Int!]
+  id: Int!
+}
+
+input CastSafetyConstraintCreateInput {
+  name: String!
+  description: String
+  violated: Boolean
+  projectId: Int!
+  hazardIds: [Int!]
+}
+
+input CastSafetyConstraintUpdateInput {
+  name: String
+  description: String
+  violated: Boolean
+  projectId: Int
+  hazardIds: [Int!]
+  id: Int!
+}
+
+input CastProximateEventCreateInput {
+  name: String!
+  description: String
+  phase: String!
+  order: Int
+  type: CastEventType
+  projectId: Int!
+  constraintIds: [Int!]
+  technicalFailures: [CastTechnicalFailureInput!]
+}
+
+input CastTechnicalFailureInput {
+  name: String!
+  description: String
+}
+
+input CastProximateEventUpdateInput {
+  name: String
+  description: String
+  phase: String
+  order: Int
+  type: CastEventType
+  projectId: Int
+  constraintIds: [Int!]
+  technicalFailures: [CastTechnicalFailureInput!]
+  id: Int!
+}
+
+input SystemCreateInput {
+  name: String!
+  description: String
+  systemBoundary: String!
+  environmentContext: String
+  projectIds: Float
+}
+
+input SystemUpdateInput {
+  name: String
+  description: String
+  systemBoundary: String
+  environmentContext: String
+  projectIds: Float
+  id: Int!
+}
+
+input ProjectCreateInput {
+  name: String!
+  description: String
+  systemId: Int!
+}
+
+input ProjectUpdateInput {
+  name: String
+  description: String
+  systemId: Int
+  projectId: Int!
+}
+
+input LoginInput {
+  username: String!
+  password: String!
+}
+
+input RegisterInput {
+  username: String!
+  password: String!
+  role: GlobalRole
+}
+
+"""Global role enum"""
+enum GlobalRole {
+  SYSTEM_ADMIN
+  DEFAULT
+}
+
+input RefreshTokenInput {
+  userId: Float!
+  refreshToken: String!
+}
+
+input ProjectRoleInput {
+  userId: Int!
+  projectId: Int!
+  role: ProjectRole!
+}
+
+input CastControlStructureCreateInput {
+  data: ControlStructureStateInput!
+  projectId: Int!
+}
+
+input CastControlStructureUpdateInput {
+  data: ControlStructureStateInput!
+  projectId: Int!
+}
+
+input CastComponentAnalysisCreateInput {
+  projectId: Int!
+  componentId: String!
+  status: CastAnalysisStatus
+  responsibilities: [CastResponsibilityInput!]
+  contributions: [CastFlawInput!]
+  processModelFlaws: [CastFlawInput!]
+  contextualFactors: String
+}
+
+input CastResponsibilityInput {
+  id: String!
+  name: String!
+  description: String
+}
+
+input CastFlawInput {
+  title: String!
+  description: String
+}
+
+input CastComponentAnalysisUpdateInput {
+  projectId: Int
+  componentId: String
+  status: CastAnalysisStatus
+  responsibilities: [CastResponsibilityInput!]
+  contributions: [CastFlawInput!]
+  processModelFlaws: [CastFlawInput!]
+  contextualFactors: String
+  id: String!
+}
+
+input CastSystemicCategoryCreateInput {
+  name: String!
+  description: String
+  projectId: Int!
+}
+
+input CastSystemicCategoryUpdateInput {
+  name: String
+  description: String
+  projectId: Int
+  id: Int!
+}
+
+input CastSystemicFactorCreateInput {
+  name: String!
+  description: String
+  categoryId: Int!
+  projectId: Int!
+}
+
+input CastSystemicFactorUpdateInput {
+  name: String
+  description: String
+  categoryId: Int
+  projectId: Int
+  id: Int!
+}
+
+input CastRecommendationCreateInput {
+  name: String!
+  description: String
+  componentId: String
+  projectId: Int!
+  factorIds: [Int!]
+}
+
+input CastRecommendationUpdateInput {
+  name: String
+  description: String
+  componentId: String
+  projectId: Int
+  factorIds: [Int!]
+  id: Int!
+}
+
+input SetCastStepDoneInput {
+  projectId: Int!
+  step: CastStep!
+  done: Boolean!
+}

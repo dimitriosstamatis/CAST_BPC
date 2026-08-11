@@ -1,0 +1,84 @@
+model CastLoss {
+  id          Int      @id @default(autoincrement())
+  name        String
+  description String?
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  projectId  Int         @map("project_id")
+  project    Project     @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  hazards    CastHazard[]    @relation("CastHazardLoss")
+
+  @@map("cast_loss")
+}
+
+model CastHazard {
+  id          Int      @id @default(autoincrement())
+  name        String   @db.VarChar(255)
+  description String?  @db.VarChar(255)
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  projectId         Int           @map("project_id")
+  project           Project       @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  losses            CastLoss[]    @relation("CastHazardLoss")
+  parentId          Int?          @map("parent_id")
+  parent            CastHazard?   @relation("CastHazardHierarchy", fields: [parentId], references: [id], onDelete: SetNull)
+  children          CastHazard[]  @relation("CastHazardHierarchy")
+  safetyConstraints CastSafetyConstraint[] @relation("CastHazardSafetyConstraint")
+
+  @@map("cast_hazard")
+}
+
+model CastSafetyConstraint {
+  id          Int      @id @default(autoincrement())
+  name        String   @db.VarChar(255)
+  description String?  @db.VarChar(255)
+  violated    Boolean  @default(false)
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  projectId   Int          @map("project_id")
+  project     Project      @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  hazards     CastHazard[] @relation("CastHazardSafetyConstraint")
+  proximateEvents CastProximateEvent[] @relation("CastProximateEventSafetyConstraint")
+
+  @@map("cast_safety_constraint")
+}
+
+enum CastEventType {
+  GAP
+  FAILURE
+  LOSS
+}
+
+model CastProximateEvent {
+  id          Int            @id @default(autoincrement())
+  name        String         @db.VarChar(255)
+  description String?        @db.VarChar(255)
+  phase       String         @db.VarChar(255)
+  order       Int            @map("sort_order")
+  type        CastEventType?
+  createdAt   DateTime       @default(now()) @map("created_at")
+  updatedAt   DateTime       @updatedAt @map("updated_at")
+
+  projectId   Int      @map("project_id")
+  project     Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  violatedConstraints CastSafetyConstraint[] @relation("CastProximateEventSafetyConstraint")
+  technicalFailures   CastTechnicalFailure[]
+
+  @@map("cast_proximate_event")
+}
+
+model CastTechnicalFailure {
+  id          Int      @id @default(autoincrement())
+  name        String   @db.VarChar(255)
+  description String?  @db.VarChar(255)
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  eventId Int                @map("event_id")
+  event   CastProximateEvent @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@map("cast_technical_failure")
+}

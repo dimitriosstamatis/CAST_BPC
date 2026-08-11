@@ -1,0 +1,1687 @@
+<div class="control-structure-container" #mainContainer>
+    <div class="main-content">
+        <!-- Element Palette -->
+        <app-element-palette (exportDiagram)="exportAsImage()"></app-element-palette>
+        <!-- Graph Area -->
+        <div class="graph-area" #graphContainer (dragover)="allowDrop($event)" (drop)="onDrop($event)">
+            <div class="toolbar">
+                <span class="separator"></span>
+                <button class="tool-button danger" (click)="clearAll()">
+                    <svg viewBox="0 0 24 24" width="16" height="16">
+                        <path
+                            d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"
+                            fill="currentColor"
+                        />
+                    </svg>
+                    Clear All
+                </button>
+                <button
+                    class="tool-button danger"
+                    (click)="deleteSelectedNodes()"
+                    [disabled]="!(selectedNodeIds$ | async)?.size"
+                >
+                    <svg viewBox="0 0 24 24" width="16" height="16">
+                        <path
+                            d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"
+                            fill="currentColor"
+                        />
+                    </svg>
+                </button>
+                <button class="tool-button" (click)="selectAllNodes()" title="Select All (Cmd+A)">
+                    <svg viewBox="0 0 24 24" width="16" height="16">
+                        <path
+                            d="M3 5h2V3c-1.1 0-2 .9-2 2zm0 8h2v-2H3v2zm4 8h2v-2H7v2zM3 9h2V7H3v2zm10-6h-2v2h2V3zm6 0v2h2c0-1.1-.9-2-2-2zM5 21v-2H3c0 1.1.9 2 2 2zm-2-4h2v-2H3v2zM9 3H7v2h2V3zm2 18h2v-2h-2v2zm8-8h2v-2h-2v2zm0 8c1.1 0 2-.9 2-2h-2v2zm0-12h2V7h-2v2zm0 8h2v-2h-2v2zm-4 4h2v-2h-2v2zm0-16h2V3h-2v2z"
+                            fill="currentColor"
+                        />
+                    </svg>
+                </button>
+                <!-- <button class="tool-button" (click)="toggleGrid()">
+                    <svg viewBox="0 0 24 24" width="20" height="20">
+                        <path
+                            d="M20 2H4c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM8 20H4v-4h4v4zm0-6H4v-4h4v4zm0-6H4V4h4v4zm6 12h-4v-4h4v4zm0-6h-4v-4h4v4zm0-6h-4V4h4v4zm6 12h-4v-4h4v4zm0-6h-4v-4h4v4zm0-6h-4V4h4v4z"
+                            fill="currentColor" />
+                    </svg>
+                    Grid
+                </button> -->
+                <button class="tool-button" (click)="centerView()">
+                    <svg viewBox="0 0 24 24" width="20" height="20">
+                        <path
+                            d="M12 8c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4-1.79-4-4-4zm-7 7H3v4c0 1.1.9 2 2 2h4v-2H5v-4zM5 5h4V3H5c-1.1 0-2 .9-2 2v4h2V5zm14-2h-4v2h4v4h2V5c0-1.1-.9-2-2-2zm0 16h-4v2h4c1.1 0 2-.9 2-2v-4h-2v4z"
+                            fill="currentColor"
+                        />
+                    </svg>
+                    Center
+                </button>
+                <button class="tool-button" (click)="zoomIn()">
+                    <svg viewBox="0 0 24 24" width="20" height="20">
+                        <path
+                            d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14zm.5-7H9v2H7v1h2v2h1v-2h2V9h-2z"
+                            fill="currentColor"
+                        />
+                    </svg>
+                </button>
+                <button class="tool-button" (click)="zoomOut()">
+                    <svg viewBox="0 0 24 24" width="20" height="20">
+                        <path
+                            d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14zM7 9h5v1H7z"
+                            fill="currentColor"
+                        />
+                    </svg>
+                </button>
+                <!-- Undo/Redo buttons -->
+                <button class="tool-button" (click)="undo()" [disabled]="!canUndo()" title="Undo (Ctrl+Z)">
+                    <svg viewBox="0 0 24 24" width="20" height="20">
+                        <path
+                            d="M12.5 8c-2.65 0-5.05.99-6.9 2.6L2 7v9h9l-3.62-3.62c1.39-1.16 3.16-1.88 5.12-1.88 3.54 0 6.55 2.31 7.6 5.5l2.37-.78C21.08 11.03 17.15 8 12.5 8z"
+                            fill="currentColor"
+                        />
+                    </svg>
+                </button>
+                <button class="tool-button" (click)="redo()" [disabled]="!canRedo()" title="Redo (Ctrl+Y)">
+                    <svg viewBox="0 0 24 24" width="20" height="20">
+                        <path
+                            d="M18.4 10.6C16.55 8.99 14.15 8 11.5 8c-4.65 0-8.58 3.03-9.96 7.22L3.9 16c1.05-3.19 4.05-5.5 7.6-5.5 1.95 0 3.73.72 5.12 1.88L13 16h9V7l-3.6 3.6z"
+                            fill="currentColor"
+                        />
+                    </svg>
+                </button>
+                <!-- export button -->
+                <button class="tool-button" (click)="exportAsImage()">
+                    <svg viewBox="0 0 24 24" width="16" height="16">
+                        <path
+                            d="M19 12v7H5v-7H3v7c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2v-7h-2zm-6 .67l2.59-2.58L17 11.5l-5 5-5-5 1.41-1.41L11 12.67V3h2v9.67z"
+                            fill="currentColor"
+                        />
+                    </svg>
+                    Export
+                </button>
+            </div>
+            <svg #graphSvg class="control-structure-svg"></svg>
+        </div>
+
+        <!-- Side Panels -->
+        <div class="side-panels">
+            <app-step-status class="cs-status" *ngIf="currentProjectId" [projectId]="currentProjectId" [step]="castStep"></app-step-status>
+            <app-style-palette
+                [selectedNodes]="(selectedNodesArray$ | async) || []"
+                (styleChange)="onStyleChange($event)"
+            >
+            </app-style-palette>
+            <app-context-rules-panel
+                [projectId]="currentProjectId"
+                [selectedControllerFrontendId]="(selectedController$ | async)?.id || null"
+                [selectedControllerName]="(selectedController$ | async)?.name || null"
+            >
+            </app-context-rules-panel>
+        </div>
+    </div>
+
+    <!-- Node Modal -->
+    <div class="modal-overlay" *ngIf="showNodeModal$ | async">
+        <div class="modal">
+            <div class="modal-header">
+                <h2>Add Component</h2>
+                <button class="close-button" (click)="toggleNodeModal(false)">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="componentName">Name:</label>
+                    <input
+                        type="text"
+                        id="componentName"
+                        [(ngModel)]="newNodeName"
+                        placeholder="Enter component name"
+                    />
+                </div>
+                <div class="form-group">
+                    <label for="componentType">Type:</label>
+                    <select id="componentType" [(ngModel)]="newNodeType">
+                        <option value="controller">Controller</option>
+                        <option value="process">Controlled Process</option>
+                        <option value="actuator">Actuator</option>
+                        <option value="sensor">Sensor</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="button secondary" (click)="toggleNodeModal(false)">Cancel</button>
+                <button type="button" class="primary-btn save-btn" (click)="addNode()">Add</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add/Edit Label Modal -->
+    <div *ngIf="showLabelModal$ | async" class="modal-overlay">
+        <div class="modal connection-modal">
+            <div class="modal-header">
+                <h2>{{ isEditingConnectionLabel ? 'Edit' : 'Add' }} Connection</h2>
+                <button class="close-button" (click)="resetConnectionModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="newConnectionLabel">Label:</label>
+                    <input
+                        type="text"
+                        id="newConnectionLabel"
+                        [(ngModel)]="newConnectionLabel"
+                        placeholder="Enter connection label"
+                        class="connection-input"
+                    />
+                </div>
+
+                <div class="form-group" *ngIf="!isEditingConnectionLabel">
+                    <label class="connection-type-label">Connection Type:</label>
+                    <div class="connection-type-options">
+                        <div
+                            class="connection-type-card"
+                            [class.selected]="newConnectionType === 'control'"
+                            [class.disabled]="!isControlConnectionValid()"
+                            [class.clickable]="isControlConnectionValid()"
+                            (click)="isControlConnectionValid() && (newConnectionType = 'control')"
+                        >
+                            <div class="connection-type-icon control-icon">
+                                <svg viewBox="0 0 24 24" width="24" height="24">
+                                    <line x1="4" y1="12" x2="20" y2="12" stroke="currentColor" stroke-width="2" />
+                                </svg>
+                            </div>
+                            <div class="connection-type-content">
+                                <h3>Control Actions</h3>
+                                <p>Represented as solid lines</p>
+                            </div>
+                        </div>
+
+                        <div
+                            class="connection-type-card"
+                            [class.selected]="newConnectionType === 'feedback'"
+                            [class.disabled]="!isFeedbackConnectionValid()"
+                            [class.clickable]="isFeedbackConnectionValid()"
+                            (click)="isFeedbackConnectionValid() && (newConnectionType = 'feedback')"
+                        >
+                            <div class="connection-type-icon feedback-icon">
+                                <svg viewBox="0 0 24 24" width="24" height="24">
+                                    <line
+                                        x1="4"
+                                        y1="12"
+                                        x2="20"
+                                        y2="12"
+                                        stroke="currentColor"
+                                        stroke-width="2"
+                                        stroke-dasharray="4,2"
+                                    />
+                                </svg>
+                            </div>
+                            <div class="connection-type-content">
+                                <h3>Feedback</h3>
+                                <p>Represented as dashed lines</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button
+                    type="button"
+                    class="button danger"
+                    *ngIf="isEditingConnectionLabel"
+                    (click)="deleteConnection()"
+                >
+                    <svg viewBox="0 0 24 24" width="16" height="16" style="margin-right: 6px">
+                        <path
+                            d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"
+                            fill="currentColor"
+                        />
+                    </svg>
+                    Delete
+                </button>
+                <div class="button-group-right">
+                    <button type="button" class="cancel-btn" (click)="resetConnectionModal()">Cancel</button>
+                    <button type="button" class="primary-btn save-btn" (click)="addConnectionWithLabel()">
+                        {{ isEditingConnectionLabel ? 'Save' : 'Add Connection' }}
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Node Edit Modal -->
+    <div *ngIf="editingFormData" class="modal-overlay edit-modal-overlay">
+        <div class="modal edit-modal-content">
+            <div class="modal-header">
+                <h3>Edit {{ editingFormData.type | titlecase }}</h3>
+                <button class="close-button" (click)="cancelEditing()">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="nodeName">Name:</label>
+                    <input id="nodeName" type="text" [(ngModel)]="editingFormData.name" class="form-control" />
+                </div>
+
+                <!-- Process Variables Section (only for controller nodes) -->
+                <div *ngIf="editingFormData.type === 'controller'" class="process-variables-section">
+                    <div class="section-header">
+                        <h4>Process Variables</h4>
+                        <button class="add-variable-btn" (click)="addProcessVariable()">Add Variable</button>
+                    </div>
+
+                    <div class="process-variables-list">
+                        <div
+                            *ngFor="
+                                let variable of editingFormData.processVariables;
+                                let i = index;
+                                trackBy: trackByVariableId
+                            "
+                            class="variable-card"
+                        >
+                            <div class="variable-header">
+                                <input
+                                    type="text"
+                                    [(ngModel)]="variable.name"
+                                    [ngModelOptions]="{ updateOn: 'blur' }"
+                                    placeholder="Enter variable name"
+                                    class="form-control variable-name-input"
+                                />
+                                <button
+                                    class="remove-variable-btn"
+                                    (click)="removeProcessVariable(i)"
+                                    title="Remove Variable"
+                                >
+                                    ×
+                                </button>
+                            </div>
+
+                            <textarea
+                                [(ngModel)]="variable.description"
+                                [ngModelOptions]="{ updateOn: 'blur' }"
+                                placeholder="Describe the variable"
+                                class="form-control variable-description"
+                                rows="2"
+                            ></textarea>
+
+                            <div class="variable-type-row">
+                                <label>Type:</label>
+                                <select [(ngModel)]="variable.type" class="form-control type-select">
+                                    <!-- Use numeric values for enum mapping -->
+                                    <option [ngValue]="'DISCRETE'">Discrete</option>
+                                    <option [ngValue]="'RANGE'">Range</option>
+                                </select>
+                            </div>
+
+                            <!-- Discrete Values Section -->
+                            <div *ngIf="variable.type === 'DISCRETE'" class="variable-values-section">
+                                <label>Possible Values:</label>
+                                <div class="values-list">
+                                    <div
+                                        *ngFor="
+                                            let val of variable.possibleValues;
+                                            let vIndex = index;
+                                            trackBy: trackByIndex
+                                        "
+                                        class="value-item"
+                                    >
+                                        <input
+                                            type="text"
+                                            [ngModel]="variable.possibleValues![vIndex]"
+                                            (ngModelChange)="variable.possibleValues![vIndex] = $event"
+                                            class="form-control value-input"
+                                            placeholder="Value"
+                                        />
+                                        <button
+                                            class="remove-item-btn"
+                                            (click)="variable.possibleValues?.splice(vIndex, 1)"
+                                            style="margin-left: 5px"
+                                        >
+                                            ×
+                                        </button>
+                                        <div class="reorder-buttons" style="display: flex; gap: 2px; margin-left: 5px">
+                                            <button
+                                                class="reorder-btn"
+                                                (click)="moveValueUp(variable, vIndex)"
+                                                [disabled]="vIndex === 0"
+                                                title="Move Up"
+                                                style="padding: 0 4px; cursor: pointer"
+                                            >
+                                                ↑
+                                            </button>
+                                            <button
+                                                class="reorder-btn"
+                                                (click)="moveValueDown(variable, vIndex)"
+                                                [disabled]="vIndex === (variable.possibleValues?.length || 0) - 1"
+                                                title="Move Down"
+                                                style="padding: 0 4px; cursor: pointer"
+                                            >
+                                                ↓
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <button class="add-item-btn" (click)="variable.possibleValues?.push('')">
+                                        + Add Value
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Range Values Section -->
+                            <div *ngIf="variable.type === 'RANGE'" class="variable-values-section">
+                                <label>Possible Ranges:</label>
+                                <div class="values-list">
+                                    <div
+                                        *ngFor="
+                                            let range of variable.possibleRanges;
+                                            let rIndex = index;
+                                            trackBy: trackByIndex
+                                        "
+                                        class="range-item"
+                                    >
+                                        <input
+                                            type="number"
+                                            [(ngModel)]="range.min"
+                                            class="form-control range-input"
+                                            placeholder="Min"
+                                        />
+                                        <span class="range-separator">-</span>
+                                        <input
+                                            type="number"
+                                            [(ngModel)]="range.max"
+                                            class="form-control range-input"
+                                            placeholder="Max"
+                                        />
+                                        <button
+                                            class="remove-item-btn"
+                                            (click)="variable.possibleRanges?.splice(rIndex, 1)"
+                                        >
+                                            ×
+                                        </button>
+                                    </div>
+                                    <button
+                                        class="add-item-btn"
+                                        (click)="variable.possibleRanges?.push({ min: 0, max: 0 })"
+                                    >
+                                        + Add Range
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Control Algorithm Section (only for controller nodes) -->
+                <div *ngIf="editingFormData.type === 'controller'" class="control-algorithm-section">
+                    <div class="section-header">
+                        <h4>Control Algorithm</h4>
+                    </div>
+                    <div class="algorithm-editor">
+                        <textarea
+                            [(ngModel)]="editingFormData.controlAlgorithm"
+                            [ngModelOptions]="{ updateOn: 'blur' }"
+                            class="algorithm-textarea"
+                            placeholder="Enter pseudocode here (e.g. If speed > 300 → reduce throttle)"
+                            rows="6"
+                        ></textarea>
+                    </div>
+                    <div class="algorithm-help">
+                        <small>Use simple pseudocode. Variables will be highlighted when displayed.</small>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="primary-btn save-btn" (click)="saveNodeName()">Save</button>
+                <button class="cancel-btn" (click)="cancelEditing()">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div class="modal-overlay" *ngIf="showDeleteConfirmationModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2>Confirm Deletion</h2>
+                <button class="close-button" (click)="cancelDelete()">×</button>
+            </div>
+            <div class="modal-body">
+                <p>{{ deleteMessage }}</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="button secondary" (click)="cancelDelete()">Cancel</button>
+                <button type="button" class="button danger" (click)="confirmDelete()">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Layer Modal -->
+    <div class="layer-modal-overlay" *ngIf="showLayerModal">
+        <div class="modal-content layer-modal-content">
+            <div class="modal-header">
+                <h3>
+                    <svg viewBox="0 0 24 24" width="20" height="20" style="margin-right: 8px">
+                        <path
+                            d="M11.99 18.54l-7.37-5.73L3 14.07l9 7 9-7-1.63-1.27L11.99 18.54zM12 16l7.36-5.73L21 9l-9-7-9 7 1.63 1.27L12 16z"
+                            fill="currentColor"
+                        />
+                    </svg>
+                    Layer View - {{ layerModalNode?.name }}
+                </h3>
+                <button class="close-button" (click)="closeLayerModal()">×</button>
+            </div>
+
+            <!-- Info Label -->
+            <div class="layer-info-label">
+                <svg viewBox="0 0 24 24" width="16" height="16" style="margin-right: 6px">
+                    <path
+                        d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"
+                        fill="currentColor"
+                    />
+                </svg>
+                This view shows the control actions and feedback associated with&nbsp;<strong>{{
+                    layerModalNode?.name
+                }}</strong>
+            </div>
+
+            <div class="modal-body layer-modal-body">
+                <div class="layer-editor">
+                    <!-- Layer Element Palette -->
+                    <div class="layer-palette">
+                        <div class="layer-palette-header">
+                            <svg viewBox="0 0 24 24" width="16" height="16">
+                                <path
+                                    d="M19 3H5a2 2 0 00-2 2v14c0 1.1.9 2 2 2h14a2 2 0 002-2V5a2 2 0 00-2-2zm0 16H5V5h14v14z"
+                                    fill="currentColor"
+                                />
+                            </svg>
+                            <span>Components</span>
+                        </div>
+                        <div class="layer-palette-items">
+                            <div
+                                class="layer-component-item"
+                                draggable="true"
+                                (dragstart)="onLayerDragStart($event, 'controller')"
+                                title="Controller"
+                            >
+                                <div class="component-icon controller-icon"></div>
+                                <span>Controller</span>
+                            </div>
+                            <div
+                                class="layer-component-item"
+                                draggable="true"
+                                (dragstart)="onLayerDragStart($event, 'process')"
+                                title="Controlled Process"
+                            >
+                                <div class="component-icon process-icon"></div>
+                                <span>Process</span>
+                            </div>
+                            <div
+                                class="layer-component-item"
+                                draggable="true"
+                                (dragstart)="onLayerDragStart($event, 'actuator')"
+                                title="Actuator"
+                            >
+                                <div class="component-icon actuator-icon"></div>
+                                <span>Actuator</span>
+                            </div>
+                            <div
+                                class="layer-component-item"
+                                draggable="true"
+                                (dragstart)="onLayerDragStart($event, 'sensor')"
+                                title="Sensor"
+                            >
+                                <div class="component-icon sensor-icon"></div>
+                                <span>Sensor</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Layer Canvas -->
+                    <div
+                        class="layer-graph-area"
+                        #layerGraphContainer
+                        (dragover)="allowLayerDrop($event)"
+                        (drop)="onLayerDrop($event)"
+                    >
+                        <div class="layer-toolbar">
+                            <button class="layer-tool-button" (click)="clearLayerAll()" title="Clear All">
+                                <svg viewBox="0 0 24 24" width="14" height="14">
+                                    <path
+                                        d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"
+                                        fill="currentColor"
+                                    />
+                                </svg>
+                            </button>
+                            <button
+                                class="layer-tool-button"
+                                (click)="deleteSelectedLayerNodes()"
+                                [disabled]="!selectedLayerNodeIds.size"
+                                title="Delete Selected"
+                            >
+                                <svg viewBox="0 0 24 24" width="14" height="14">
+                                    <path
+                                        d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"
+                                        fill="currentColor"
+                                    />
+                                </svg>
+                            </button>
+                            <button class="layer-tool-button" (click)="centerLayerView()" title="Center View">
+                                <svg viewBox="0 0 24 24" width="14" height="14">
+                                    <path
+                                        d="M12 8c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4-1.79-4-4-4zm-7 7H3v4c0 1.1.9 2 2 2h4v-2H5v-4zM5 5h4V3H5c-1.1 0-2 .9-2 2v4h2V5zm14-2h-4v2h4v4h2V5c0-1.1-.9-2-2-2zm0 16h-4v2h4c1.1 0 2-.9 2-2v-4h-2v4z"
+                                        fill="currentColor"
+                                    />
+                                </svg>
+                            </button>
+                        </div>
+                        <svg #layerGraphSvg class="layer-graph-svg"></svg>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast notification -->
+    <div class="toast" [class.show]="showToast$ | async" [ngClass]="toastType$ | async">
+        {{ toastMessage$ | async }}
+    </div>
+
+    <!-- Loading Spinner -->
+    <div class="loading-spinner" *ngIf="loading$ | async">
+        <div class="spinner"></div>
+    </div>
+</div>
+
+<style>
+    /* Generic Modal Styles */
+    .modal-overlay {
+        position: fixed !important;
+        top: 0 !important;
+        left: 0 !important;
+        width: 100% !important;
+        height: 100% !important;
+        background-color: rgba(0, 0, 0, 0.5) !important;
+        display: flex !important;
+        justify-content: center !important;
+        align-items: center !important;
+        z-index: 2050 !important;
+        /* Above layer modal, below edit modal */
+    }
+
+    .modal-overlay .modal {
+        background: white;
+        padding: 24px;
+        border-radius: 8px;
+        width: 100%;
+        max-width: 450px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+    }
+
+    .modal-overlay .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 0;
+        border-bottom: 1px solid #e9ecef;
+    }
+
+    .modal-overlay .modal-header h2 {
+        margin: 0;
+        font-size: 18px;
+        font-weight: 600;
+    }
+
+    .modal-overlay .close-button {
+        background: none;
+        border: none;
+        font-size: 28px;
+        cursor: pointer;
+        color: #6c757d;
+        line-height: 1;
+    }
+
+    .modal-overlay .modal-body .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 500;
+        font-size: 14px;
+    }
+
+    .modal-overlay .modal-body .form-group input[type='text'],
+    .modal-overlay .modal-body .form-group select {
+        width: 100%;
+        padding: 10px 12px;
+        border: 1px solid #ced4da;
+        border-radius: 4px;
+        font-size: 14px;
+        box-sizing: border-box;
+    }
+
+    .modal-overlay .modal-body .checkbox-group {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .modal-overlay .modal-body .checkbox-group input[type='checkbox'] {
+        width: auto;
+    }
+
+    .modal-overlay .modal-footer {
+        display: flex;
+        justify-content: flex-end;
+        gap: 12px;
+    }
+
+    .modal-overlay .modal-footer .button {
+        padding: 10px 20px;
+        border-radius: 4px;
+        border: none;
+        cursor: pointer;
+        font-weight: 600;
+        font-size: 14px;
+        transition: background-color 0.2s;
+    }
+
+    .modal-overlay .modal-footer .button.primary {
+        background-color: #4caf50;
+        color: white;
+    }
+
+    .modal-overlay .modal-footer .button.primary:hover {
+        background-color: #45a049;
+    }
+
+    .modal-overlay .modal-footer .button.secondary {
+        background-color: #f1f3f5;
+        color: #495057;
+        border: 1px solid #dee2e6;
+    }
+
+    .modal-overlay .modal-footer .button.secondary:hover {
+        background-color: #e9ecef;
+    }
+
+    .edit-modal-overlay {
+        position: fixed !important;
+        top: 0 !important;
+        left: 0 !important;
+        width: 100% !important;
+        height: 100% !important;
+        background-color: rgba(0, 0, 0, 0.5) !important;
+        display: flex !important;
+        justify-content: center !important;
+        align-items: center !important;
+        z-index: 2100 !important;
+        /* Higher than layer modal (2000) */
+        overflow: auto;
+    }
+
+    .edit-modal-content {
+        background: white !important;
+        padding: 24px !important;
+        border-radius: 8px !important;
+        width: 90% !important;
+        max-width: 600px !important;
+        min-width: 400px !important;
+        max-height: 90vh !important;
+        overflow-y: auto !important;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15) !important;
+        margin: 20px !important;
+    }
+
+    .edit-node-modal {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.5);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 1000;
+    }
+
+    .modal-content {
+        background: white;
+        padding: 20px;
+        border-radius: 8px;
+        min-width: 400px;
+        max-width: 600px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+    }
+
+    .close-button {
+        background: none;
+        border: none;
+        font-size: 24px;
+        cursor: pointer;
+        color: #666;
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 8px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        font-size: 14px;
+    }
+
+    .process-variables-section {
+        margin-top: 20px;
+    }
+
+    .section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 12px;
+    }
+
+    .add-variable-btn {
+        background-color: #4caf50;
+        color: white;
+        border: none;
+        padding: 6px 12px;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 13px;
+    }
+
+    /* Improved variable card styling */
+    .variable-card {
+        background: #f8f9fa;
+        border: 1px solid #e9ecef;
+        border-radius: 6px;
+        padding: 12px;
+        margin-bottom: 12px;
+    }
+
+    .variable-header {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 8px;
+        align-items: center;
+    }
+
+    .variable-name-input {
+        flex: 1;
+        font-weight: 500;
+    }
+
+    .variable-description {
+        width: 100%;
+        margin-bottom: 8px;
+        resize: vertical;
+        min-height: 60px;
+    }
+
+    .variable-type-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 8px;
+    }
+
+    .type-select {
+        flex: 1;
+        max-width: 150px;
+    }
+
+    .variable-values-section {
+        background: white;
+        border: 1px solid #dee2e6;
+        border-radius: 4px;
+        padding: 10px;
+    }
+
+    .values-list {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        margin-top: 6px;
+    }
+
+    .value-item,
+    .range-item {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+    }
+
+    .range-input {
+        width: 80px;
+    }
+
+    .add-item-btn {
+        background: none;
+        border: 1px dashed #ced4da;
+        color: #495057;
+        padding: 4px;
+        width: 100%;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 12px;
+        margin-top: 4px;
+    }
+
+    .add-item-btn:hover {
+        background: #e9ecef;
+        color: #212529;
+    }
+
+    .remove-variable-btn,
+    .remove-item-btn {
+        background: none;
+        border: none;
+        cursor: pointer;
+        color: #adb5bd;
+        font-size: 18px;
+        line-height: 1;
+        padding: 0 4px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .remove-variable-btn:hover,
+    .remove-item-btn:hover {
+        color: #dc3545;
+    }
+
+    .modal-footer {
+        margin-top: 20px;
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+    }
+
+    .save-btn {
+        background-color: #4caf50;
+        color: white;
+        border: none;
+        padding: 8px 16px;
+        border-radius: 4px;
+        cursor: pointer;
+    }
+
+    .cancel-btn {
+        background-color: #666;
+        color: white;
+        border: none;
+        padding: 8px 16px;
+        border-radius: 4px;
+        cursor: pointer;
+    }
+
+    button:hover {
+        opacity: 0.9;
+    }
+
+    .control-algorithm-section {
+        margin-top: 20px;
+    }
+
+    .algorithm-editor {
+        margin-bottom: 10px;
+    }
+
+    .algorithm-textarea {
+        width: 100%;
+        min-height: 120px;
+        padding: 10px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+        font-size: 14px;
+        line-height: 1.5;
+        resize: vertical;
+    }
+
+    .algorithm-help {
+        color: #666;
+        font-size: 12px;
+        margin-top: 5px;
+    }
+
+    /* Improved Control Algorithm textarea styling */
+    .algorithm-textarea {
+        width: 100%;
+        min-height: 120px;
+        max-height: 300px;
+        padding: 12px;
+        border: 1px solid #ddd;
+        border-radius: 6px;
+        font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+        font-size: 13px;
+        line-height: 1.6;
+        resize: vertical;
+        background-color: #fafafa;
+        transition:
+            border-color 0.2s ease,
+            background-color 0.2s ease;
+        box-sizing: border-box;
+    }
+
+    .algorithm-textarea:focus {
+        outline: none;
+        border-color: #4caf50;
+        background-color: #fff;
+        box-shadow: 0 0 0 2px rgba(76, 175, 80, 0.1);
+    }
+
+    .algorithm-textarea::placeholder {
+        color: #999;
+        font-style: italic;
+    }
+
+    .algorithm-help {
+        color: #666;
+        font-size: 12px;
+        margin-top: 8px;
+        font-style: italic;
+    }
+
+    /* Layer Modal Styles */
+    .layer-modal {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        background: white;
+        z-index: 2000;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .layer-modal .modal-content {
+        width: 100%;
+        height: 100%;
+        max-width: none;
+        border-radius: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .layer-modal-header .close-button {
+        color: white;
+        font-size: 28px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 50%;
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: background-color 0.2s;
+    }
+
+    .layer-modal-header .close-button:hover {
+        background: rgba(255, 255, 255, 0.2);
+    }
+
+    .layer-modal-body {
+        flex: 1;
+        padding: 20px;
+        overflow: auto;
+        background: #f8f9fa;
+    }
+
+    .layer-content {
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .layer-info {
+        background: white;
+        padding: 20px;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+
+    .layer-info p {
+        margin: 0 0 10px 0;
+        color: #666;
+        font-size: 14px;
+    }
+
+    .layer-info p:last-child {
+        margin-bottom: 0;
+    }
+
+    .layer-canvas {
+        flex: 1;
+        background: white;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 0;
+        overflow: hidden;
+    }
+
+    .empty-canvas {
+        text-align: center;
+        color: #999;
+    }
+
+    .empty-canvas h3 {
+        margin: 20px 0 10px 0;
+        color: #666;
+        font-size: 18px;
+    }
+
+    .empty-canvas p {
+        margin: 0;
+        font-size: 14px;
+    }
+
+    .layer-modal-footer {
+        background: white;
+        padding: 20px;
+        border-top: 1px solid #e9ecef;
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+    }
+
+    /* Clean Layer Modal Styles */
+    .layer-modal-overlay {
+        position: fixed !important;
+        top: 0 !important;
+        left: 0 !important;
+        width: 100% !important;
+        height: 100% !important;
+        background-color: rgba(0, 0, 0, 0.5) !important;
+        display: flex !important;
+        justify-content: center !important;
+        align-items: center !important;
+        z-index: 2000 !important;
+        overflow: hidden !important;
+    }
+
+    .layer-modal-content {
+        background: white !important;
+        border-radius: 8px !important;
+        width: 95% !important;
+        height: 90% !important;
+        max-width: 1400px !important;
+        max-height: 900px !important;
+        display: flex !important;
+        flex-direction: column !important;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15) !important;
+        overflow: hidden !important;
+    }
+
+    .layer-modal-body {
+        flex: 1;
+        padding: 8px;
+        background: #f8f9fa;
+        overflow: hidden;
+    }
+
+    .layer-content {
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        overflow: hidden;
+    }
+
+    .layer-info {
+        background: white;
+        padding: 15px 20px;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        flex-shrink: 0;
+    }
+
+    .layer-info p {
+        margin: 0 0 8px 0;
+        color: #666;
+        font-size: 14px;
+    }
+
+    .layer-info p:last-child {
+        margin-bottom: 0;
+    }
+
+    .layer-canvas {
+        flex: 1;
+        background: white;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 0;
+        overflow: hidden;
+    }
+
+    .primary-btn {
+        background-color: #4caf50;
+        color: white;
+        border: none;
+        padding: 8px 16px;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 14px;
+    }
+
+    .primary-btn:hover {
+        background-color: #45a049;
+        opacity: 0.9;
+    }
+
+    /* Layer Editor Styles */
+    .layer-editor {
+        display: flex;
+        height: 100%;
+        gap: 0;
+        overflow: hidden;
+    }
+
+    .layer-palette {
+        width: 200px;
+        background: #f8f9fa;
+        border-right: 1px solid #e9ecef;
+        display: flex;
+        flex-direction: column;
+        flex-shrink: 0;
+    }
+
+    .layer-palette-header {
+        padding: 12px 16px;
+        background: #fff;
+        border-bottom: 1px solid #e9ecef;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: 600;
+        font-size: 14px;
+        color: #495057;
+    }
+
+    .layer-palette-items {
+        padding: 8px;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    .layer-component-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 12px;
+        background: #fff;
+        border: 1px solid #e9ecef;
+        border-radius: 4px;
+        cursor: grab;
+        transition: all 0.2s ease;
+        font-size: 13px;
+        user-select: none;
+    }
+
+    .layer-component-item:hover {
+        background: #f1f3f4;
+        border-color: #d1ecf1;
+        transform: translateY(-1px);
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+
+    .layer-component-item:active {
+        cursor: grabbing;
+        transform: scale(0.98);
+    }
+
+    .component-icon {
+        width: 20px;
+        height: 20px;
+        border-radius: 3px;
+        flex-shrink: 0;
+    }
+
+    .controller-icon {
+        background: linear-gradient(135deg, #1abc9c 0%, #16a085 100%);
+    }
+
+    .process-icon {
+        background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+    }
+
+    .actuator-icon {
+        background: linear-gradient(135deg, #f1c40f 0%, #f39c12 100%);
+    }
+
+    .sensor-icon {
+        background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+    }
+
+    .layer-graph-area {
+        flex: 1;
+        position: relative;
+        overflow: hidden;
+        background: #ffffff;
+    }
+
+    .layer-toolbar {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        display: flex;
+        gap: 4px;
+        z-index: 10;
+        background: rgba(255, 255, 255, 0.9);
+        padding: 4px;
+        border-radius: 6px;
+        backdrop-filter: blur(4px);
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .layer-tool-button {
+        background: #fff;
+        border: 1px solid #e9ecef;
+        border-radius: 4px;
+        padding: 6px;
+        cursor: pointer;
+        color: #6c757d;
+        transition: all 0.2s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 28px;
+        height: 28px;
+    }
+
+    .layer-tool-button:hover:not(:disabled) {
+        background: #f8f9fa;
+        color: #495057;
+        border-color: #adb5bd;
+    }
+
+    .layer-tool-button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+    .layer-graph-svg {
+        width: 100%;
+        height: 100%;
+    }
+
+    /* Layer modal specific node styles */
+    .layer-modal .node {
+        cursor: move;
+    }
+
+    .layer-modal .node.selected .node-shape rect {
+        stroke-width: 3;
+        stroke: #007bff;
+        stroke-dasharray: 3, 3;
+    }
+
+    .layer-modal .connection-point circle {
+        opacity: 0;
+        transition: opacity 0.2s ease;
+    }
+
+    .layer-modal .node:hover .connection-point circle {
+        opacity: 1;
+    }
+
+    .layer-modal .link-path {
+        stroke: #6c757d;
+        stroke-width: 2px;
+        fill: none;
+        marker-end: url(#layer-arrow);
+    }
+
+    .layer-modal .link-label {
+        font-size: 11px;
+        fill: #6c757d;
+        text-anchor: middle;
+        cursor: pointer;
+    }
+
+    .layer-modal .drag-line {
+        stroke: #007bff;
+        stroke-width: 2px;
+        stroke-dasharray: 5, 5;
+        fill: none;
+        pointer-events: none;
+    }
+
+    .layer-modal .drag-line.hidden {
+        display: none;
+    }
+
+    .layer-modal .selection-rect {
+        fill: rgba(0, 123, 255, 0.1);
+        stroke: #007bff;
+        stroke-dasharray: 3, 3;
+        stroke-width: 1;
+        pointer-events: none;
+    }
+
+    /* Toast notification styles - Highest z-index to appear on top of everything */
+    .toast {
+        position: fixed !important;
+        bottom: 20px !important;
+        right: 20px !important;
+        padding: 12px 20px !important;
+        border-radius: 6px;
+        color: white;
+        font-weight: 500;
+        font-size: 14px;
+        line-height: 1.4;
+        min-width: 200px !important;
+        max-width: 350px !important;
+        width: auto !important;
+        height: auto !important;
+        max-height: 60px !important;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        opacity: 0;
+        transform: translateX(100%);
+        transition: all 0.3s ease-in-out;
+        z-index: 3000 !important;
+        /* Higher than all modals */
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        pointer-events: none;
+        display: inline-block !important;
+        box-sizing: border-box !important;
+    }
+
+    .toast.show {
+        opacity: 1;
+        transform: translateX(0);
+        pointer-events: auto;
+    }
+
+    .toast.success {
+        background-color: #4caf50;
+        border-left: 4px solid #45a049;
+    }
+
+    .toast.error {
+        background-color: #f44336;
+        border-left: 4px solid #da190b;
+    }
+
+    .toast.info {
+        background-color: #2196f3;
+        border-left: 4px solid #0b7dda;
+    }
+
+    /* Connection Modal Specific Styles */
+    .connection-modal {
+        max-width: 550px !important;
+        width: 95% !important;
+    }
+
+    .connection-modal .modal-body {
+        padding: 24px 0 0;
+    }
+
+    .connection-modal .form-group {
+        margin-bottom: 24px;
+    }
+
+    .connection-modal .form-group:last-child {
+        margin-bottom: 0;
+    }
+
+    .connection-input {
+        width: 100% !important;
+        padding: 12px 16px !important;
+        border: 2px solid #e9ecef !important;
+        border-radius: 8px !important;
+        font-size: 14px !important;
+        transition:
+            border-color 0.2s ease,
+            box-shadow 0.2s ease !important;
+        box-sizing: border-box !important;
+    }
+
+    .connection-input:focus {
+        outline: none !important;
+        border-color: #4caf50 !important;
+        box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.1) !important;
+    }
+
+    .connection-type-label {
+        display: block;
+        margin-bottom: 16px !important;
+        font-weight: 600 !important;
+        font-size: 16px !important;
+        color: #333 !important;
+    }
+
+    .connection-type-options {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .connection-type-card {
+        display: flex;
+        align-items: flex-start;
+        gap: 16px;
+        padding: 20px;
+        border: 2px solid #e9ecef;
+        border-radius: 12px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        background: #ffffff;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .connection-type-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: linear-gradient(135deg, rgba(76, 175, 80, 0.05) 0%, rgba(76, 175, 80, 0.02) 100%);
+        opacity: 0;
+        transition: opacity 0.2s ease;
+    }
+
+    .connection-type-card:hover {
+        border-color: #4caf50;
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(76, 175, 80, 0.15);
+    }
+
+    .connection-type-card:hover::before {
+        opacity: 1;
+    }
+
+    .connection-type-card.selected {
+        border-color: #4caf50;
+        background: linear-gradient(135deg, rgba(76, 175, 80, 0.08) 0%, rgba(76, 175, 80, 0.03) 100%);
+        box-shadow: 0 4px 20px rgba(76, 175, 80, 0.2);
+    }
+
+    .connection-type-card.selected::before {
+        opacity: 1;
+    }
+
+    .connection-type-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        transition: all 0.2s ease;
+    }
+
+    .control-icon {
+        background: linear-gradient(135deg, #4caf50 0%, #45a049 100%);
+        color: white;
+    }
+
+    .feedback-icon {
+        background: linear-gradient(135deg, #2196f3 0%, #1976d2 100%);
+        color: white;
+    }
+
+    .connection-type-card:hover .connection-type-icon {
+        transform: scale(1.05);
+    }
+
+    .connection-type-card.selected .connection-type-icon {
+        transform: scale(1.1);
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+    }
+
+    .connection-type-content {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .connection-type-content h3 {
+        margin: 0 0 8px 0;
+        font-size: 16px;
+        font-weight: 600;
+        color: #333;
+        line-height: 1.3;
+    }
+
+    .connection-type-content p {
+        margin: 0;
+        font-size: 14px;
+        color: #666;
+        line-height: 1.4;
+    }
+
+    .connection-type-card.selected .connection-type-content h3 {
+        color: #4caf50;
+    }
+
+    .connection-type-card.selected .connection-type-content p {
+        color: #555;
+    }
+
+    /* Disabled state for connection type cards */
+    .connection-type-card.disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+        border-color: #e9ecef;
+        background: #f8f9fa;
+        transform: none !important;
+        box-shadow: none !important;
+    }
+
+    .connection-type-card.disabled:hover {
+        border-color: #e9ecef;
+        transform: none;
+        box-shadow: none;
+    }
+
+    .connection-type-card.disabled::before {
+        opacity: 0 !important;
+    }
+
+    .connection-type-card.disabled .connection-type-icon {
+        opacity: 0.6;
+        transform: none !important;
+        box-shadow: none !important;
+    }
+
+    .connection-type-card.disabled .connection-type-content h3 {
+        color: #999 !important;
+    }
+
+    .connection-type-card.disabled .connection-type-content p {
+        color: #999 !important;
+    }
+
+    .connection-type-card.clickable {
+        cursor: pointer;
+    }
+
+    /* Modal header improvements for connection modal */
+    .connection-modal .modal-header {
+        padding-bottom: 20px;
+        margin-bottom: 0;
+    }
+
+    .connection-modal .modal-header h2 {
+        font-size: 20px;
+        font-weight: 700;
+        color: #333;
+    }
+
+    /* Modal footer improvements for connection modal */
+    .connection-modal .modal-footer {
+        padding-top: 24px;
+        border-top: 1px solid #f0f0f0;
+        margin-top: 24px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .button-group-right {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+    }
+
+    .connection-modal .button {
+        padding: 12px 24px !important;
+        font-weight: 600 !important;
+        font-size: 14px !important;
+        border-radius: 8px !important;
+        transition: all 0.2s ease !important;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .connection-modal .button.primary {
+        background: linear-gradient(135deg, #4caf50 0%, #45a049 100%) !important;
+        box-shadow: 0 2px 8px rgba(76, 175, 80, 0.3) !important;
+    }
+
+    .connection-modal .button.primary:hover {
+        transform: translateY(-1px) !important;
+        box-shadow: 0 4px 15px rgba(76, 175, 80, 0.4) !important;
+    }
+
+    .connection-modal .button.secondary {
+        border: 2px solid #e9ecef !important;
+        background: #ffffff !important;
+    }
+
+    .connection-modal .button.secondary:hover {
+        border-color: #adb5bd !important;
+        background: #f8f9fa !important;
+    }
+
+    .connection-modal .button.danger {
+        background: #f44336;
+        color: white !important;
+        border: none !important;
+    }
+
+    .connection-modal .button.danger svg {
+        opacity: 0.9;
+    }
+</style>

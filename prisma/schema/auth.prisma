@@ -1,0 +1,55 @@
+model User {
+  id                    Int        @id @default(autoincrement())
+  username              String     @unique
+  password              String
+  role                  GlobalRole @default(DEFAULT)
+  refreshToken          String? // hashed refresh token
+  refreshTokenExpiresAt DateTime?
+
+  projects UserProject[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("user")
+}
+
+model UserProject {
+  id Int @id @default(autoincrement())
+
+  userId Int
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  projectId Int
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  role ProjectRole
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([userId, projectId])
+  @@map("user_project")
+}
+
+/**
+ * Global roles for the system-level management
+ * SYSTEM_ADMIN: Has access to all users, projects, and Groups
+ * DEFAULT: No global privileges, only project-level privileges
+ */
+enum GlobalRole {
+  SYSTEM_ADMIN
+  DEFAULT
+}
+
+/**
+ * Project roles for the project-level management
+ * PROJECT_ADMIN: Full project management privileges
+ * ANALYST: Control over STPA-artifacts
+ * GUEST: View-only
+ */
+enum ProjectRole {
+  PROJECT_ADMIN
+  ANALYST
+  GUEST
+}

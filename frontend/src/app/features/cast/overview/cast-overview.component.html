@@ -1,0 +1,43 @@
+<section class="screen active">
+    <div class="container wide">
+        <div class="page-header">
+            <h2>CAST Analysis</h2>
+        </div>
+        <p class="overview-lead">
+            CAST (Causal Analysis based on System Theory) retrospectively investigates an
+            accident that has already happened — reconstructing why the safety control structure
+            failed and deriving systemic improvements. Select a project to see its progress
+            through the five CAST steps.
+        </p>
+
+        <div class="proj-list" *ngIf="rows$ | async as rows">
+            <div class="proj-item" [class.open]="isProjectOpen(row.projectId)" *ngFor="let row of rows">
+                <div class="proj-head" (click)="toggleProject(row.projectId)">
+                    <div>
+                        <div class="proj-title">{{ row.name }}</div>
+                        <div class="proj-sub">Project #{{ row.projectId }}</div>
+                    </div>
+                    <div class="proj-meta">
+                        <span [class]="badgeClass(row.overallStatus)">{{ badgeLabel(row.overallStatus) }}</span>
+                        <span class="proj-progress">{{ row.doneCount }} / {{ row.totalSteps }} steps done</span>
+                        <svg class="proj-chevron" viewBox="0 0 24 24">
+                            <path d="M7 10l5 5 5-5z" fill="currentColor" />
+                        </svg>
+                    </div>
+                </div>
+
+                <div class="proj-body">
+                    <div class="step-card-grid">
+                        <a class="step-card" *ngFor="let s of row.steps" [routerLink]="stepLink(s.step, row.projectId)">
+                            <div class="sc-top">
+                                <span class="sc-num">{{ stepMeta[s.step].num }}</span>
+                                <span [class]="badgeClass(s.status)">{{ badgeLabel(s.status) }}</span>
+                            </div>
+                            <h3>{{ stepMeta[s.step].title }}</h3>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

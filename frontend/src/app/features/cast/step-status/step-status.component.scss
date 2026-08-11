@@ -1,0 +1,41 @@
+:host {
+  display: inline-flex;
+  align-items: center;
+}
+
+.step-status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 10px;
+    border-radius: var(--radius-sm);
+    font-size: var(--fs-xs);
+    font-weight: var(--fw-medium);
+    background: var(--color-border-subtle);
+    color: var(--color-text-muted);
+
+    &.cat {
+        background: var(--color-primary-soft);
+        color: var(--color-primary-active);
+    }
+
+    &.success {
+        background: #ecfdf5;
+        color: var(--color-success-strong);
+    }
+}
+
+.done-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-size: var(--fs-small);
+    color: var(--color-text-body);
+    cursor: pointer;
+    user-select: none;
+}

@@ -1,0 +1,51 @@
+/// The socio-technical system under analysis
+model System {
+  id                 Int       @id @default(autoincrement())
+  name               String
+  description        String?
+  systemBoundary     String    @map("system_boundary")
+  environmentContext String?   @map("environment_context") // Optional field about external environment
+  createdAt          DateTime  @default(now()) @map("created_at")
+  updatedAt          DateTime  @updatedAt @map("updated_at")
+  projects           Project[]
+
+  @@map("system")
+}
+
+/// A single CAST analysis project
+model Project {
+  id          Int     @id @default(autoincrement())
+  name        String
+  description String?
+
+  systemId Int    @map("system_id")
+  system   System @relation(fields: [systemId], references: [id], onDelete: Cascade)
+
+  // CAST Step1
+  castLosses            CastLoss[]
+  castHazards           CastHazard[]
+  castSafetyConstraints CastSafetyConstraint[]
+  castProximateEvents   CastProximateEvent[]
+
+  // CAST Step2
+  castControlStructures CastControlStructure[]
+
+  // CAST Step3
+  castComponentAnalysis CastComponentAnalysis[]
+
+  // CAST Step4
+  castSystemicCategories CastSystemicCategory[]
+
+  // CAST Step5
+  castRecommendations CastRecommendation[]
+
+  // CAST Overview
+  castStepStatuses CastStepStatus[]
+
+  // Meta
+  createdAt    DateTime      @default(now()) @map("created_at")
+  updatedAt    DateTime      @updatedAt @map("updated_at")
+  userProjects UserProject[]
+
+  @@map("project")
+}

@@ -1,0 +1,170 @@
+<div class="rules-panel">
+    <div class="panel-header">
+        <div class="header-title">
+            <svg viewBox="0 0 24 24" width="18" height="18">
+                <path d="M4 4h16v2H4V4zm0 5h10v2H4V9zm0 5h16v2H4v-2zm0 5h10v2H4v-2z" fill="currentColor" />
+            </svg>
+            <span>Context Rules</span>
+        </div>
+    </div>
+
+    <div class="panel-content">
+        <div class="status-message" *ngIf="isLoading">Loading rule data...</div>
+        <div class="error-message" *ngIf="errorMessage">{{ errorMessage }}</div>
+
+        <div class="selected-controller" *ngIf="selectedControllerName; else noController">
+            Selected controller: <strong>{{ selectedControllerName }}</strong>
+            <span class="sync-warning" *ngIf="selectedControllerName && !selectedControllerId">
+                Save the diagram to sync control actions.
+            </span>
+        </div>
+        <ng-template #noController>
+            <div class="empty-state">Select a controller node to configure rules.</div>
+        </ng-template>
+
+        <div class="form-group">
+            <label for="ruleControlAction">Control Action</label>
+            <select
+                id="ruleControlAction"
+                [(ngModel)]="selectedControlActionId"
+                (ngModelChange)="onControlActionChange($event)"
+                [disabled]="!selectedControllerId || isLoading"
+            >
+                <option [ngValue]="null">Select a control action</option>
+                <option *ngFor="let action of filteredControlActions" [ngValue]="action.id">
+                    {{ action.name }}
+                </option>
+            </select>
+        </div>
+
+        <div class="rule-builder" *ngIf="selectedControlActionId">
+            <div class="section-header">
+                <span>New Rule</span>
+            </div>
+
+            <div class="conditions">
+                <div class="empty-state" *ngIf="modelVariables.length === 0">
+                    No process variables available for this control action.
+                </div>
+                <div class="condition-row" *ngFor="let condition of conditions; let i = index; trackBy: trackByIndex">
+                    <select
+                        class="condition-select"
+                        [(ngModel)]="condition.modelVariableId"
+                        (ngModelChange)="onConditionVariableChange(condition, $event)"
+                    >
+                        <option [ngValue]="null">Variable</option>
+                        <option *ngFor="let variable of modelVariables" [ngValue]="variable.id">
+                            {{ variable.name }}
+                        </option>
+                    </select>
+
+                    <select
+                        class="condition-select"
+                        [(ngModel)]="condition.value"
+                        [disabled]="!condition.modelVariableId"
+                    >
+                        <option [ngValue]="null">Value</option>
+                        <option *ngFor="let value of getVariableOptions(condition.modelVariableId)" [ngValue]="value">
+                            {{ value }}
+                        </option>
+                    </select>
+
+                    <button
+                        class="icon-button"
+                        (click)="removeCondition(i)"
+                        [disabled]="conditions.length === 1"
+                        title="Remove condition"
+                    >
+                        &times;
+                    </button>
+                </div>
+
+                <button class="add-condition" (click)="addCondition()" [disabled]="modelVariables.length === 0">
+                    + Add condition
+                </button>
+            </div>
+
+            <div class="form-group">
+                <label>Classification</label>
+                <div class="rule-type-toggle">
+                    <button
+                        type="button"
+                        class="toggle-button"
+                        [class.active]="selectedRuleType === 'SAFE'"
+                        (click)="onRuleTypeChange('SAFE')"
+                    >
+                        Safe
+                    </button>
+                    <button
+                        type="button"
+                        class="toggle-button"
+                        [class.active]="selectedRuleType === 'HAZARDOUS'"
+                        (click)="onRuleTypeChange('HAZARDOUS')"
+                    >
+                        Hazardous
+                    </button>
+                </div>
+            </div>
+
+            <div class="form-group" *ngIf="selectedRuleType === 'HAZARDOUS'">
+                <label for="ucaTypeSelect">UCA Type</label>
+                <select id="ucaTypeSelect" [(ngModel)]="selectedUcaType">
+                    <option [ngValue]="null">Select UCA type</option>
+                    <option *ngFor="let ucaType of ucaTypeOptions" [ngValue]="ucaType.value">
+                        {{ ucaType.label }}
+                    </option>
+                </select>
+            </div>
+
+            <button class="primary-button" (click)="createRule()" [disabled]="isSubmitDisabled()">
+                {{ isSubmitting ? 'Saving...' : 'Save Rule' }}
+            </button>
+        </div>
+
+        <div class="rules-list" *ngIf="selectedControlActionId">
+            <div class="section-header">
+                <span>Existing Rules</span>
+                <span class="status-pill" *ngIf="isLoadingRules">Loading</span>
+            </div>
+
+            <div class="empty-state" *ngIf="!isLoadingRules && rules.length === 0">
+                No rules defined for this control action.
+            </div>
+
+            <div class="rule-card" *ngFor="let rule of rules">
+                <div class="rule-meta">
+                    <span
+                        class="rule-badge"
+                        [class.safe]="rule.ruleType === 'SAFE'"
+                        [class.hazard]="rule.ruleType === 'HAZARDOUS'"
+                    >
+                        {{ rule.ruleType === 'SAFE' ? 'Safe' : 'Hazardous' }}
+                    </span>
+                    <span class="uca-type" *ngIf="rule.ruleType === 'HAZARDOUS'">
+                        {{ getUcaTypeLabel(rule.ucaType) }}
+                    </span>
+                </div>
+                <div class="rule-conditions">
+                    <span class="condition-chip" *ngFor="let condition of rule.conditions">
+                        {{ condition.modelVariable?.name || getVariableName(condition.modelVariableId) }} =
+                        {{ condition.value }}
+                    </span>
+                </div>
+                <div class="rule-actions">
+                    <button
+                        class="text-button danger"
+                        *ngIf="pendingDeleteRuleId !== rule.id"
+                        (click)="promptDelete(rule.id)"
+                    >
+                        Delete
+                    </button>
+                    <div class="delete-confirm" *ngIf="pendingDeleteRuleId === rule.id">
+                        <span>Confirm?</span>
+                        <button class="text-button" (click)="confirmDelete(rule.id)">Yes</button>
+                        <button class="text-button" (click)="cancelDelete()">No</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

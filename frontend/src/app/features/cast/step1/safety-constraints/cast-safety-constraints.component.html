@@ -1,0 +1,217 @@
+<div class="container">
+    <div class="header">
+        <h2>System-Level Safety Constraints</h2>
+        <div class="search-filter-container">
+            <div class="search-box">
+                <input type="text" placeholder="Search constraints..." [(ngModel)]="searchQuery"
+                    (input)="updateSearchQuery(searchQuery)">
+            </div>
+            <div class="sort-dropdown">
+                <select [(ngModel)]="sortOption" (change)="updateSortOption(sortOption)">
+                    <option value="newest">Newest</option>
+                    <option value="created">Created Date</option>
+                    <option value="updated">Updated Date</option>
+                    <option value="name">Name</option>
+                </select>
+            </div>
+            <button class="add-button" (click)="openModal()">+ Add Constraint</button>
+        </div>
+    </div>
+
+    <div class="hazards-list" *ngIf="(filteredConstraints$ | async)?.length">
+        <div class="hazard-card" *ngFor="let constraint of filteredConstraints$ | async">
+            <div class="hazard-header">
+                <h3>{{ constraint.name }}</h3>
+                <span class="badge danger" *ngIf="constraint.violated">violated</span>
+            </div>
+            <p class="hazard-description">{{ constraint.description }}</p>
+            <div class="hazard-meta">
+                <small>Project: {{ getProjectName(constraint.projectId) }}</small>
+                <small>Created: {{ constraint.createdAt | date:'short' }}</small>
+            </div>
+            <div class="hazard-relations" *ngIf="constraint.hazards && constraint.hazards.length > 0">
+                <strong>Hazards:</strong>
+                <span class="tag" *ngFor="let hazard of constraint.hazards">{{ hazard.name }}</span>
+            </div>
+            <div class="hazard-actions">
+                <button class="view-button" (click)="viewConstraintDetails(constraint)">View</button>
+                <button class="edit-button" (click)="editConstraint(constraint)">Edit</button>
+                <button class="delete-button" (click)="deleteConstraint(constraint)">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="empty-state" *ngIf="!(filteredConstraints$ | async)?.length">
+        <p>No safety constraints found. Add a new constraint to get started.</p>
+    </div>
+
+    <!-- Add/Edit Modal -->
+    <div class="modal" *ngIf="showModal$ | async">
+        <div class="modal-backdrop" (click)="closeModal()"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>{{ (editingConstraint$ | async) ? 'Edit Safety Constraint' : 'Add New Safety Constraint' }}</h3>
+                <button class="close-button" (click)="closeModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <form [formGroup]="constraintForm" (ngSubmit)="saveConstraint()">
+                    <div class="form-group">
+                        <label for="constraintName">Constraint Name</label>
+                        <input type="text" id="constraintName" formControlName="name"
+                            placeholder="e.g. SC-1">
+                        <div class="error-message"
+                            *ngIf="constraintForm.get('name')?.invalid && constraintForm.get('name')?.touched">
+                            Constraint name is required
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="constraintDescription">Description</label>
+                        <textarea id="constraintDescription" formControlName="description"
+                            placeholder="Describe the safety constraint" rows="4"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="checkbox-row">
+                            <input type="checkbox" formControlName="violated">
+                            <span>Mark as violated</span>
+                        </label>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="projectId">Project</label>
+                        <select id="projectId" formControlName="projectId" required>
+                            <option [ngValue]="null" disabled>Select a project</option>
+                            <option *ngFor="let project of projects$ | async" [ngValue]="project.id">
+                                {{ project.name }}
+                            </option>
+                        </select>
+                        <div class="error-message"
+                            *ngIf="constraintForm.get('projectId')?.invalid && constraintForm.get('projectId')?.touched">
+                            Please select a project.
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Related Hazards</label>
+                        <div class="checkbox-list" *ngIf="projectHazards$ | async as projectHazards; else noProject">
+                            <label class="checkbox-row" *ngFor="let hazard of projectHazards">
+                                <input type="checkbox"
+                                    [checked]="isHazardSelected(hazard.id)"
+                                    (change)="toggleHazardId(hazard.id, $event)">
+                                <span>{{ hazard.name }}</span>
+                            </label>
+                            <p *ngIf="!projectHazards.length" class="muted">
+                                No hazards yet for this project.
+                            </p>
+                        </div>
+                        <ng-template #noProject>
+                            <p class="muted">Select a project to see its hazards.</p>
+                        </ng-template>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-cancel" (click)="closeModal()">Cancel</button>
+                <button type="submit" class="btn btn-primary" [disabled]="constraintForm.invalid"
+                    (click)="saveConstraint()">
+                    {{ (editingConstraint$ | async) ? 'Update' : 'Create' }}
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Details Modal -->
+    <div class="modal" *ngIf="showDetailsModal$ | async">
+        <div class="modal-backdrop" (click)="closeDetailsModal()"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Safety Constraint Details</h3>
+                <button class="close-button" (click)="closeDetailsModal()">×</button>
+            </div>
+            <div class="modal-body" *ngIf="selectedConstraint$ | async as selectedConstraint">
+                <div class="detail-group">
+                    <h4>Name</h4>
+                    <p>{{ selectedConstraint.name }}</p>
+                </div>
+                <div class="detail-group">
+                    <h4>Description</h4>
+                    <p>{{ selectedConstraint.description }}</p>
+                </div>
+                <div class="detail-group">
+                    <h4>Status</h4>
+                    <p>{{ selectedConstraint.violated ? 'Violated' : 'Not violated' }}</p>
+                </div>
+                <div class="detail-group">
+                    <h4>Project</h4>
+                    <p>{{ getProjectName(selectedConstraint.projectId) }}</p>
+                </div>
+                <div class="detail-group" *ngIf="selectedConstraint.hazards && selectedConstraint.hazards.length > 0">
+                    <h4>Related Hazards</h4>
+                    <div class="losses-list">
+                        <div class="loss-item" *ngFor="let hazard of selectedConstraint.hazards">
+                            <strong>{{ hazard.name }}</strong>
+                            <p>{{ hazard.description }}</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="detail-group">
+                    <h4>Created At</h4>
+                    <p>{{ selectedConstraint.createdAt | date:'medium' }}</p>
+                </div>
+                <div class="detail-group">
+                    <h4>Updated At</h4>
+                    <p>{{ selectedConstraint.updatedAt | date:'medium' }}</p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-cancel" (click)="closeDetailsModal()">Close</button>
+                <button class="btn btn-primary" (click)="onEditSelectedConstraint()">Edit</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div class="modal" *ngIf="showDeleteModal && constraintToDelete">
+        <div class="modal-backdrop" (click)="cancelDeleteConstraint()"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Confirm Deletion</h3>
+                <button class="close-button" (click)="cancelDeleteConstraint()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to delete this safety constraint?</p>
+                <p><strong>{{ constraintToDelete.name }}</strong></p>
+                <div class="warning-text">This action cannot be undone.</div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-cancel" (click)="cancelDeleteConstraint()">Cancel</button>
+                <button class="btn btn-danger" (click)="confirmDeleteConstraint()">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <ng-container *ngIf="showToast$ | async">
+        <div class="toast show">
+            <div class="toast-content">
+                <ng-container *ngIf="toastMessage$ | async as message">
+                    <div class="toast-icon"
+                        [ngClass]="{ 'success': message.includes('success'), 'error': message.includes('error') }">
+                        <span *ngIf="message.includes('success')">✓</span>
+                        <span *ngIf="message.includes('error')">✗</span>
+                    </div>
+                    <div class="toast-message">{{ message }}</div>
+                </ng-container>
+            </div>
+        </div>
+    </ng-container>
+
+    <!-- Loading Overlay -->
+    <ng-container *ngIf="loading$ | async">
+        <div class="loading-overlay">
+            <div class="loading-spinner"></div>
+            <p>Loading...</p>
+        </div>
+    </ng-container>
+</div>

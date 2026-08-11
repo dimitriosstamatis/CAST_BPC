@@ -1,0 +1,818 @@
+.control-structure-container {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+}
+
+.mini-navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 16px;
+    background-color: #f0f0f0;
+    border-bottom: 1px solid #ddd;
+
+    .left-section,
+    .right-section {
+        display: flex;
+        align-items: center;
+    }
+
+    .nav-button {
+        display: flex;
+        align-items: center;
+        background: none;
+        border: none;
+        padding: 6px 10px;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 14px;
+        color: #333;
+        margin-left: 8px;
+
+        svg {
+            margin-right: 6px;
+        }
+
+        &:hover {
+            background-color: #e0e0e0;
+        }
+    }
+
+    .separator {
+        margin: 0 10px;
+        color: #999;
+    }
+
+    .diagram-title {
+        font-weight: 500;
+        font-size: 16px;
+    }
+}
+
+.main-content {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+    justify-content: space-between;
+}
+
+.cs-status {
+    display: flex;
+    align-items: center;
+    padding: var(--space-4) var(--space-5);
+    border-bottom: 1px solid var(--color-border);
+}
+
+.side-panels {
+    display: flex;
+    flex-direction: column;
+    width: 260px;
+    border-left: 1px solid #e0e0e0;
+    background-color: #f8f9fa;
+    overflow: hidden;
+
+    app-style-palette,
+    app-context-rules-panel {
+        display: flex;
+        flex: 1;
+        min-height: 0;
+    }
+
+    .style-palette {
+        width: 100%;
+        height: 100%;
+        border-left: none;
+    }
+}
+
+.graph-area {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    background-color: #fff;
+
+    .toolbar {
+        display: flex;
+        padding: 2px 6px;
+        background-color: #f8f9fa;
+        border-bottom: 1px solid #eee;
+
+        .separator {
+            margin-left: auto;
+            width: 1px;
+            // height: 24px;
+            background-color: #ddd;
+            margin-right: 8px;
+        }
+
+        .tool-button {
+            display: flex;
+            align-items: center;
+            background: none;
+            border: none;
+            padding: 6px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            margin-right: 8px;
+
+            svg {
+                margin-right: 6px;
+            }
+
+            &:hover {
+                background-color: #e0e0e0;
+            }
+
+            &.danger:hover {
+                background-color: #ffebee;
+                color: #e53935;
+            }
+
+            &:disabled {
+                opacity: 0.5;
+                cursor: not-allowed;
+
+                &:hover {
+                    background-color: transparent;
+                    color: inherit;
+                }
+            }
+        }
+    }
+
+    svg {
+        flex: 1;
+        width: 100%;
+        height: 100%;
+        cursor: default;
+
+        &.selecting {
+            cursor: crosshair;
+        }
+    }
+}
+
+/* Modal Styles */
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+}
+
+.modal {
+    background-color: #fff;
+    border-radius: 8px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+    max-width: 90%;
+    z-index: 1010;
+    max-height: 80%;
+
+    .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+
+        h3 {
+            margin: 0;
+            font-size: 24px;
+            color: #333;
+            font-weight: 500;
+        }
+
+        .close-button {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #666;
+
+            &:hover {
+                color: #333;
+            }
+        }
+    }
+
+    .modal-body {
+        padding: 20px;
+
+        .form-group {
+            margin-bottom: 20px;
+            width: 100%;
+
+            label {
+                display: block;
+                margin-bottom: 8px;
+                font-weight: 500;
+                color: #333;
+                font-size: 15px;
+            }
+
+            input,
+            select,
+            textarea {
+                width: 100%;
+                padding: 10px 12px;
+                border: 1px solid #ddd;
+                border-radius: 6px;
+                font-size: 14px;
+                color: #333;
+                background-color: #fff;
+                transition: border-color 0.2s ease, box-shadow 0.2s ease;
+                box-sizing: border-box;
+                margin: 0;
+                display: block;
+
+                &::placeholder {
+                    color: #999;
+                }
+
+                &:focus {
+                    outline: none;
+                    border-color: #3498db;
+                    box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+                }
+            }
+
+            textarea {
+                min-height: 100px;
+                resize: vertical;
+                font-family: inherit;
+                line-height: 1.5;
+                width: 100%;
+                box-sizing: border-box;
+                margin: 0;
+                display: block;
+            }
+
+            select {
+                appearance: none;
+                background-image: url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%23333333%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.4-12.8z%22%2F%3E%3C%2Fsvg%3E");
+                background-repeat: no-repeat;
+                background-position: right 12px center;
+                background-size: 10px;
+                padding-right: 30px;
+            }
+
+            // Radio group styling
+            .radio-group {
+                display: flex;
+                flex-direction: column;
+                gap: 12px;
+                margin-top: 8px;
+
+                .radio-option {
+                    display: flex;
+                    flex-direction: column;
+                    padding: 12px;
+                    border: 1px solid #ddd;
+                    border-radius: 6px;
+                    transition: border-color 0.2s ease, background-color 0.2s ease;
+
+                    &:hover {
+                        border-color: #3498db;
+                        background-color: #f8f9fa;
+                    }
+
+                    input[type="radio"] {
+                        width: auto;
+                        margin: 0 8px 0 0;
+                        display: inline-block;
+                    }
+
+                    label {
+                        font-weight: 600;
+                        color: #333;
+                        margin-bottom: 4px;
+                        cursor: pointer;
+                        display: flex;
+                        align-items: center;
+                    }
+
+                    small {
+                        color: #666;
+                        font-size: 13px;
+                        margin-left: 24px;
+                        line-height: 1.4;
+                    }
+
+                    &:has(input[type="radio"]:checked) {
+                        border-color: #3498db;
+                        background-color: #f0f7ff;
+                    }
+                }
+            }
+
+            // Checkbox styling
+            input[type="checkbox"] {
+                width: auto;
+                margin-right: 8px;
+                display: inline-block;
+            }
+
+            label[for="isBidirectional"] {
+                display: inline-block;
+                cursor: pointer;
+                font-weight: normal;
+            }
+        }
+    }
+
+    .modal-footer {
+        display: flex;
+        justify-content: flex-end;
+        gap: 12px;
+
+        button {
+            padding: 10px 20px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+
+            &.button {
+                &.secondary {
+                    background-color: #f5f5f5;
+                    border: 1px solid #ddd;
+                    color: #666;
+
+                    &:hover {
+                        background-color: #e8e8e8;
+                        color: #333;
+                    }
+                }
+
+                &.primary {
+                    background-color: #3498db;
+                    border: none;
+                    color: white;
+
+                    &:hover {
+                        background-color: #2980b9;
+                    }
+                }
+            }
+        }
+    }
+}
+
+/* Toast notification */
+.toast {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background-color: #333;
+    color: white;
+    padding: 12px 20px;
+    border-radius: 4px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+    opacity: 0;
+    transform: translateY(20px);
+    transition: all 0.3s ease;
+    z-index: 1010;
+
+    &.show {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    &.success {
+        background-color: #2ecc71;
+    }
+
+    &.error {
+        background-color: #e74c3c;
+    }
+
+    &.info {
+        background-color: #808080;
+    }
+}
+
+/* Node Styling */
+.node {
+    cursor: pointer;
+    pointer-events: all;
+
+    // Node shape styling
+    rect {
+        stroke: #666;
+        stroke-width: 1px;
+        fill: white;
+        transition: all 0.2s ease;
+    }
+
+    text {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        font-size: 14px;
+        fill: #333;
+        text-anchor: middle;
+        dominant-baseline: middle;
+        pointer-events: none;
+    }
+
+    .resize-handles {
+        circle {
+            fill: #fff;
+            stroke: #666;
+            stroke-width: 1px;
+            cursor: pointer;
+            opacity: 0.8;
+            z-index: 1000;
+
+            &:hover {
+                fill: #e0e0e0;
+                stroke: #333;
+                stroke-width: 2px;
+            }
+        }
+    }
+
+    // Connection points styling
+    .connection-point {
+        cursor: crosshair;
+        pointer-events: all !important;
+
+        .connection-handle {
+            transition: all 0.2s ease;
+            pointer-events: all !important;
+        }
+
+        .connection-hit-area {
+            pointer-events: all !important;
+        }
+
+        &:hover .connection-handle {
+            opacity: 1 !important;
+            transform: scale(1.1);
+        }
+    }
+
+    // Connection drawing styles
+    .connection-drag-line {
+        transition: opacity 0.2s ease;
+        pointer-events: none;
+    }
+
+    // Connection drawing state
+    &.connection-drawing {
+        .connection-handle {
+            opacity: 0.7 !important;
+        }
+
+        .grid-background {
+            cursor: crosshair;
+        }
+    }
+
+    &:hover {
+        .resize-handles {
+            display: block;
+        }
+
+        .connection-point .connection-handle {
+            opacity: 1;
+        }
+    }
+
+    // Prevent interaction with other nodes when one is being resized
+    &.resizing {
+        z-index: 1001 !important;
+
+        // Ensure resize handles stay interactive during resize
+        .resize-handles {
+            pointer-events: all !important;
+            z-index: 1002 !important;
+        }
+    }
+}
+
+// When any node is being resized, reduce pointer events on other nodes
+.node.resizing~.node:not(.resizing) {
+    pointer-events: none !important;
+}
+
+// Global state when resizing is active - apply to the SVG container
+.control-structure-svg.resize-active {
+    .node:not(.resizing) {
+        pointer-events: none !important;
+        opacity: 0.7;
+    }
+
+    .connection-point {
+        pointer-events: none !important;
+    }
+
+    .grid-background {
+        pointer-events: none !important;
+    }
+}
+
+// Global state when edge dragging is active - keep connection points visible
+.control-structure-svg.edge-dragging {
+    .connection-point .connection-handle {
+        opacity: 0.8 !important;
+    }
+
+    // Override any node hover states during edge dragging
+    .node:hover .connection-point .connection-handle {
+        opacity: 0.8 !important;
+    }
+
+    // Override any connection point hover states during edge dragging
+    .connection-point:hover .connection-handle {
+        opacity: 1 !important;
+        transform: scale(1.1) !important;
+    }
+}
+
+.link {
+    stroke-width: 1.5px;
+}
+
+.link-label {
+    font-size: 12px;
+    fill: #666;
+    text-anchor: middle;
+}
+
+.control-structure-svg {
+    width: 100%;
+    height: 100%;
+    min-height: 500px;
+    background-color: #ffffff;
+
+    .node {
+        cursor: move;
+
+        &.hovered {
+            .node-shape rect {
+                filter: brightness(1.05);
+            }
+        }
+
+        &.selected {
+            .node-shape rect {
+                stroke: #2196f3 !important;
+                stroke-width: 3px !important;
+                stroke-dasharray: 5, 5 !important;
+            }
+        }
+
+        .resize-handles {
+            display: none;
+
+            .resize-handle {
+                fill: #fff;
+                stroke: #666;
+                stroke-width: 1px;
+
+                &:hover {
+                    fill: #2196f3;
+                    stroke: #1976d2;
+                }
+            }
+        }
+
+        .connection-point {
+            circle {
+                opacity: 0;
+                transition: opacity 0.2s ease;
+                pointer-events: all;
+
+                &:hover {
+                    fill: #1976d2;
+                    stroke: #fff;
+                    stroke-width: 2px;
+                }
+            }
+        }
+
+        &:hover {
+            .resize-handles {
+                display: block;
+            }
+
+            .connection-point .connection-handle {
+                opacity: 1;
+            }
+        }
+    }
+
+    .drag-line {
+        stroke: #2196f3;
+        stroke-width: 2px;
+        stroke-dasharray: 5, 5;
+        fill: none;
+        pointer-events: none;
+
+        &.hidden {
+            display: none;
+        }
+    }
+
+    .selection-rect {
+        fill: rgba(33, 150, 243, 0.1);
+        stroke: #2196f3;
+        stroke-dasharray: 3, 3;
+        stroke-width: 1;
+        pointer-events: none;
+    }
+
+    .link {
+        .link-hit-area {
+            stroke: transparent;
+            stroke-width: 10px;
+            fill: none;
+            pointer-events: stroke;
+            cursor: pointer;
+
+            &:hover+.link-path {
+                stroke: #2196f3;
+                stroke-width: 3px;
+            }
+        }
+
+        .link-path {
+            stroke: #666;
+            stroke-width: 2px;
+            fill: none;
+            pointer-events: none; // Disable pointer events on visible path since hit area handles them
+            cursor: pointer;
+        }
+
+        .link-label {
+            font-size: 12px;
+            fill: #666;
+            text-anchor: middle;
+            cursor: pointer;
+            pointer-events: all;
+
+            &:hover {
+                fill: #2196f3;
+                font-weight: bold;
+            }
+        }
+    }
+}
+
+.grid-background {
+    transition: opacity 0.3s ease;
+    pointer-events: all;
+}
+
+.connection-point {
+    cursor: pointer;
+    pointer-events: all;
+
+    circle {
+        fill: #fff;
+        stroke: #666;
+        stroke-width: 2px;
+        opacity: 0;
+        transition: all 0.2s ease;
+        r: 5;
+    }
+
+    &:hover circle {
+        opacity: 1;
+        fill: #e0e0e0;
+        r: 6;
+        stroke-width: 2.5px;
+    }
+}
+
+.drag-line {
+    stroke: #666;
+    stroke-width: 1.5px;
+    stroke-dasharray: 5;
+    pointer-events: none;
+
+    &.hidden {
+        display: none;
+    }
+}
+
+.selection-rect {
+    pointer-events: none;
+    display: none;
+    z-index: 100;
+    fill: rgba(65, 105, 225, 0.1);
+    stroke: rgb(65, 105, 225);
+    stroke-width: 1.5px;
+    stroke-dasharray: 3, 3;
+}
+
+.node.selected rect {
+    stroke: #1976d2 !important;
+    stroke-width: 3px !important;
+}
+
+.process-variables-section {
+    margin-top: 20px;
+    margin-bottom: 20px;
+
+    .section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 15px;
+
+        h4 {
+            margin: 0;
+            font-size: 16px;
+            color: #333;
+        }
+
+        .add-variable-btn {
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+
+            &:hover {
+                background-color: #45a049;
+            }
+        }
+    }
+
+    .variable-row {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 10px;
+        align-items: center;
+
+        input {
+            flex: 1;
+            min-width: 0;
+            padding: 8px 12px;
+            z-index: 1020;
+            position: relative;
+        }
+
+        .remove-variable-btn {
+            background-color: #f44336;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            white-space: nowrap;
+
+            &:hover {
+                background-color: #d32f2f;
+            }
+        }
+    }
+}
+
+.algorithm-line {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    pointer-events: none;
+}
+
+.layer-info-label {
+    background: #f8f9fa;
+    border-left: 4px solid #007bff;
+    padding: 12px 16px;
+    margin: 0 -24px 16px -24px;
+    color: #495057;
+    font-size: 13px;
+    line-height: 1.5;
+    display: flex;
+    align-items: center;
+    border-radius: 0 4px 4px 0;
+
+    svg {
+        color: #007bff;
+        flex-shrink: 0;
+    }
+
+    strong {
+        font-weight: 600;
+        color: #212529;
+    }
+}
+
+// Layer modal specific header styles
+.layer-modal-content .modal-header h3 {
+    margin: 0;
+    padding: 0 !important;
+}

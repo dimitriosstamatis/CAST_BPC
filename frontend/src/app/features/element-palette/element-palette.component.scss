@@ -1,0 +1,491 @@
+.element-palette {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    width: 220px;
+    background-color: #f8f9fa;
+    border-right: 1px solid #e0e0e0;
+    overflow: hidden;
+    font-size: 13px;
+    color: #4a4a4a;
+}
+
+.palette-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 9px 6px;
+    border-bottom: 1px solid #eaeaea;
+
+    .header-title {
+        display: flex;
+        align-items: center;
+        font-weight: 500;
+        color: #333;
+        font-size: 14px;
+
+        svg {
+            margin-right: 8px;
+            color: #606060;
+        }
+    }
+}
+
+.palette-categories {
+    flex: 1;
+    overflow-y: auto;
+
+    .category {
+        .category-header {
+            display: flex;
+            align-items: center;
+            padding: 8px 14px;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 13px;
+            color: #555;
+            transition: background-color 0.15s ease;
+
+            &:hover {
+                background-color: #f0f0f0;
+            }
+
+            &.active {
+                background-color: #eaeaea;
+                color: #333;
+            }
+
+            svg {
+                margin-right: 8px;
+                transition: transform 0.2s;
+                color: #888;
+
+                &.expanded {
+                    transform: rotate(90deg);
+                }
+            }
+        }
+
+        .category-items {
+            .item {
+                display: flex;
+                align-items: center;
+                padding: 7px 14px 7px 36px;
+                cursor: grab;
+                font-size: 13px;
+                transition: background-color 0.15s ease;
+
+                &:hover {
+                    background-color: #f0f0f0;
+                }
+
+                &.selected {
+                    background-color: #eaeaea;
+                }
+
+                .item-icon {
+                    width: 24px;
+                    height: 24px;
+                    margin-right: 12px;
+                    background-size: contain;
+                    background-repeat: no-repeat;
+                    background-position: center;
+                }
+
+                // Control Component Icons
+                .icon-control {
+                    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' fill='%23f0f0f0' rx='4'/%3E%3Crect x='6' y='4' width='4' height='16' fill='%236b46c1' opacity='0.8'/%3E%3Crect x='12' y='8' width='4' height='8' fill='%236b46c1' opacity='0.6'/%3E%3Crect x='18' y='6' width='4' height='12' fill='%236b46c1' opacity='0.4'/%3E%3C/svg%3E");
+                }
+
+                .icon-process {
+                    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' fill='%23fbd38d' rx='4'/%3E%3Cpath d='M12 4a8 8 0 100 16 8 8 0 000-16zm0 14a6 6 0 110-12 6 6 0 010 12z' fill='%23ed8936'/%3E%3Cpath d='M12 8v3l2 2' stroke='%23ed8936' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+                }
+
+                .icon-actuator {
+                    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' fill='%23e9d8fd' rx='4'/%3E%3Cpath d='M12 4C7.582 4 4 7.582 4 12h2c0-3.314 2.686-6 6-6s6 2.686 6 6h2c0-4.418-3.582-8-8-8z' fill='%236b46c1'%3E%3CanimateTransform attributeName='transform' type='rotate' from='0 12 12' to='360 12 12' dur='3s' repeatCount='indefinite'/%3E%3C/path%3E%3Cpath d='M12 20c4.418 0 8-3.582 8-8h-2c0 3.314-2.686 6-6 6s-6-2.686-6-6H4c0 4.418 3.582 8 8 8z' fill='%236b46c1' opacity='0.7'%3E%3CanimateTransform attributeName='transform' type='rotate' from='360 12 12' to='0 12 12' dur='3s' repeatCount='indefinite'/%3E%3C/path%3E%3C/svg%3E");
+                }
+
+                .icon-sensor {
+                    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' fill='%23c6f6d5' rx='4'/%3E%3Cpath d='M12 4v16M8 8v8M16 8v8' stroke='%2338a169' stroke-width='2' stroke-linecap='round'/%3E%3Ccircle cx='12' cy='16' r='2' fill='%2338a169'/%3E%3C/svg%3E");
+                }
+
+                // Component Icon Styles (same as layer view)
+                .component-icon {
+                    width: 20px;
+                    height: 20px;
+                    margin-right: 12px;
+                    border-radius: 3px;
+                    flex-shrink: 0;
+                }
+
+                .controller-icon {
+                    background: #19BC9B;
+                }
+
+                .process-icon {
+                    background: #E74B3B;
+                }
+
+                .actuator-icon {
+                    background: #F1C40E;
+                }
+
+                .sensor-icon {
+                    background: #3498DA;
+                }
+
+                // Keep other existing icons for other categories
+                .text-icon {
+                    width: 20px;
+                    height: 20px;
+                    margin-right: 12px;
+                    border-radius: 3px;
+                    background: linear-gradient(135deg, #9CA3AF 0%, #6B7280 100%);
+                }
+
+                .group-icon {
+                    width: 20px;
+                    height: 20px;
+                    margin-right: 12px;
+                    border-radius: 3px;
+                    background: linear-gradient(135deg, #A78BFA 0%, #8B5CF6 100%);
+                }
+
+                .control-action-icon {
+                    width: 20px;
+                    height: 20px;
+                    margin-right: 12px;
+                    border-radius: 3px;
+                    background: linear-gradient(135deg, #FCA5A5 0%, #EF4444 100%);
+                }
+
+                .unsafe-action-icon {
+                    width: 20px;
+                    height: 20px;
+                    margin-right: 12px;
+                    border-radius: 3px;
+                    background: linear-gradient(135deg, #DC2626 0%, #991B1B 100%);
+                }
+
+                .hazard-icon {
+                    width: 20px;
+                    height: 20px;
+                    margin-right: 12px;
+                    border-radius: 3px;
+                    background: linear-gradient(135deg, #FBBF24 0%, #D97706 100%);
+                }
+
+                .scenario-icon {
+                    width: 20px;
+                    height: 20px;
+                    margin-right: 12px;
+                    border-radius: 3px;
+                    background: linear-gradient(135deg, #C084FC 0%, #9333EA 100%);
+                }
+
+                .assumption-icon {
+                    width: 20px;
+                    height: 20px;
+                    margin-right: 12px;
+                    border-radius: 3px;
+                    background: linear-gradient(135deg, #6EE7B7 0%, #059669 100%);
+                }
+
+                .constraint-icon {
+                    width: 20px;
+                    height: 20px;
+                    margin-right: 12px;
+                    border-radius: 3px;
+                    background: linear-gradient(135deg, #34D399 0%, #047857 100%);
+                }
+
+                .export-icon {
+                    width: 20px;
+                    height: 20px;
+                    margin-right: 12px;
+                    border-radius: 3px;
+                    background: linear-gradient(135deg, #60A5FA 0%, #3B82F6 100%);
+                }
+
+                // Clickable items (like export) should have pointer cursor
+                &.clickable {
+                    cursor: pointer;
+
+                    &:hover {
+                        background-color: #e3f2fd;
+                    }
+
+                    &:active {
+                        background-color: #bbdefb;
+                    }
+                }
+
+                .report-icon {
+                    width: 20px;
+                    height: 20px;
+                    margin-right: 12px;
+                    border-radius: 3px;
+                    background: linear-gradient(135deg, #E2E8F0 0%, #64748B 100%);
+                }
+
+                // Annotation Icons (keep original SVG data URLs)
+                .text-icon {
+                    width: 24px;
+                    height: 24px;
+                    margin-right: 12px;
+                    background-size: contain;
+                    background-repeat: no-repeat;
+                    background-position: center;
+                    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' fill='%23f0fff4' rx='4'/%3E%3Ctext x='12' y='16' text-anchor='middle' font-size='12' fill='%2338a169' font-family='Arial' font-weight='bold'%3ET%3C/text%3E%3C/svg%3E");
+                }
+
+                .group-icon {
+                    width: 24px;
+                    height: 24px;
+                    margin-right: 12px;
+                    background-size: contain;
+                    background-repeat: no-repeat;
+                    background-position: center;
+                    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' fill='%23e0e7ff' rx='4'/%3E%3Ccircle cx='8' cy='12' r='3' fill='%236b46c1'/%3E%3Ccircle cx='16' cy='12' r='3' fill='%236b46c1' opacity='0.6'/%3E%3C/svg%3E");
+                }
+
+                // Connection Icons (keep original SVG data URLs)
+                .control-action-icon {
+                    width: 24px;
+                    height: 24px;
+                    margin-right: 12px;
+                    background-size: contain;
+                    background-repeat: no-repeat;
+                    background-position: center;
+                    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' fill='%23feebc8' rx='4'/%3E%3Cpath d='M4 12h12M12 6l6 6-6 6' stroke='%23dd6b20' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+                }
+
+                .feedback-icon {
+                    width: 24px;
+                    height: 24px;
+                    margin-right: 12px;
+                    background-size: contain;
+                    background-repeat: no-repeat;
+                    background-position: center;
+                    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' fill='%23bee3f8' rx='4'/%3E%3Cpath d='M20 12H8M8 6l-6 6 6 6' stroke='%232b6cb0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+                }
+
+                .information-icon {
+                    width: 24px;
+                    height: 24px;
+                    margin-right: 12px;
+                    background-size: contain;
+                    background-repeat: no-repeat;
+                    background-position: center;
+                    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' fill='%23e9d8fd' rx='4'/%3E%3Cpath d='M4 12h16M12 4v16' stroke='%236b46c1' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' stroke-dasharray='4'/%3E%3C/svg%3E");
+                }
+
+                // STPA Analysis Icons (keep original SVG data URLs)
+                .unsafe-action-icon {
+                    width: 24px;
+                    height: 24px;
+                    margin-right: 12px;
+                    background-size: contain;
+                    background-repeat: no-repeat;
+                    background-position: center;
+                    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' fill='%23fed7d7' rx='4'/%3E%3Cpath d='M12 4a8 8 0 100 16 8 8 0 000-16zm0 14a6 6 0 110-12 6 6 0 010 12z' fill='%23e53e3e'/%3E%3Cpath d='M15 9l-6 6M9 9l6 6' stroke='%23e53e3e' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+                }
+
+                .hazard-icon {
+                    width: 24px;
+                    height: 24px;
+                    margin-right: 12px;
+                    background-size: contain;
+                    background-repeat: no-repeat;
+                    background-position: center;
+                    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' fill='%23fefcbf' rx='4'/%3E%3Cpath d='M12 4l8 16H4L12 4z' fill='%23d69e2e' stroke='%23d69e2e' stroke-width='1'/%3E%3Cpath d='M12 10v4M12 16v2' stroke='white' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+                }
+
+                .scenario-icon {
+                    width: 24px;
+                    height: 24px;
+                    margin-right: 12px;
+                    background-size: contain;
+                    background-repeat: no-repeat;
+                    background-position: center;
+                    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' fill='%23e9d8fd' rx='4'/%3E%3Cpath d='M4 6h16M4 10h16M4 14h16M4 18h10' stroke='%236b46c1' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+                }
+
+                .assumption-icon {
+                    width: 24px;
+                    height: 24px;
+                    margin-right: 12px;
+                    background-size: contain;
+                    background-repeat: no-repeat;
+                    background-position: center;
+                    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' fill='%23b2f5ea' rx='4'/%3E%3Cpath d='M12 4v12M8 8h8M8 16h8' stroke='%2338a169' stroke-width='2' stroke-linecap='round'/%3E%3Ccircle cx='12' cy='20' r='1' fill='%2338a169'/%3E%3C/svg%3E");
+                }
+
+                .constraint-icon {
+                    width: 24px;
+                    height: 24px;
+                    margin-right: 12px;
+                    background-size: contain;
+                    background-repeat: no-repeat;
+                    background-position: center;
+                    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' fill='%23c6f6d5' rx='4'/%3E%3Cpath d='M6 12h12M12 6v12' stroke='%2338a169' stroke-width='2' stroke-linecap='round'/%3E%3Ccircle cx='12' cy='12' r='8' stroke='%2338a169' stroke-width='2' fill='none'/%3E%3C/svg%3E");
+                }
+
+                // Export/Reports Icons (keep original SVG data URLs)
+                .export-icon {
+                    width: 24px;
+                    height: 24px;
+                    margin-right: 12px;
+                    background-size: contain;
+                    background-repeat: no-repeat;
+                    background-position: center;
+                    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' fill='%23e2e8f0' rx='4'/%3E%3Cpath d='M19 9h-4V3H9v6H5l7 7 7-7zm-8 2V5h2v6h1.17L12 13.17 9.83 11H11zm-6 7h14v2H5v-2z' fill='%234a5568'/%3E%3C/svg%3E");
+                }
+
+                .report-icon {
+                    width: 24px;
+                    height: 24px;
+                    margin-right: 12px;
+                    background-size: contain;
+                    background-repeat: no-repeat;
+                    background-position: center;
+                    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' fill='%23e2e8f0' rx='4'/%3E%3Cpath d='M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8l-6-6zm4 18H6V4h7v5h5v11z' fill='%234a5568'/%3E%3Cpath d='M9 13h6v2H9v-2zm0 4h6v2H9v-2z' fill='%234a5568'/%3E%3C/svg%3E");
+                }
+
+                span {
+                    font-size: 13px;
+                    color: #333;
+                }
+            }
+
+            // Connection Types styling
+            .connection-type-item {
+                display: flex;
+                align-items: center;
+                padding: 8px 14px 8px 36px;
+                font-size: 13px;
+                transition: background-color 0.15s ease;
+                cursor: default;
+                position: relative;
+
+                &:hover {
+                    background-color: #f0f0f0;
+                }
+
+                .connection-line {
+                    margin-right: 12px;
+                    display: flex;
+                    align-items: center;
+                    width: 40px;
+                    height: 20px;
+                }
+
+                span {
+                    color: #555;
+                    font-weight: 500;
+                }
+
+                // Tooltip styling
+                &[title]:hover::after {
+                    content: attr(title);
+                    position: absolute;
+                    left: 100%;
+                    top: 50%;
+                    transform: translateY(-50%);
+                    background: #2d3748;
+                    color: white;
+                    padding: 8px 12px;
+                    border-radius: 6px;
+                    font-size: 12px;
+                    white-space: nowrap;
+                    z-index: 1000;
+                    margin-left: 8px;
+                    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+                    max-width: 250px;
+                    white-space: normal;
+                    line-height: 1.4;
+                }
+
+                &[title]:hover::before {
+                    content: '';
+                    position: absolute;
+                    left: 100%;
+                    top: 50%;
+                    transform: translateY(-50%);
+                    border: 6px solid transparent;
+                    border-right-color: #2d3748;
+                    margin-left: 2px;
+                    z-index: 1001;
+                }
+            }
+        }
+    }
+}
+
+.palette-search {
+    border-top: 1px solid #eaeaea;
+    padding: 10px 14px;
+
+    .search-input {
+        display: flex;
+        align-items: center;
+        position: relative;
+
+        .search-icon {
+            position: absolute;
+            left: 8px;
+            color: #888;
+        }
+
+        input {
+            width: 100%;
+            padding: 7px 8px 7px 32px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 13px;
+            background-color: #f2f2f2;
+
+            &:focus {
+                outline: none;
+                border-color: #c0c0c0;
+                background-color: #fff;
+            }
+
+            &::placeholder {
+                color: #999;
+            }
+        }
+    }
+
+    .search-results {
+        max-height: 200px;
+        overflow-y: auto;
+        margin-top: 6px;
+
+        .item {
+            display: flex;
+            align-items: center;
+            padding: 7px 10px;
+            cursor: grab;
+            font-size: 13px;
+
+            &:hover {
+                background-color: #f0f0f0;
+            }
+
+            .item-icon {
+                width: 18px;
+                height: 18px;
+                margin-right: 8px;
+            }
+        }
+    }
+
+    .no-results {
+        padding: 10px 0;
+        color: #999;
+        text-align: center;
+        font-style: italic;
+        font-size: 13px;
+    }
+}

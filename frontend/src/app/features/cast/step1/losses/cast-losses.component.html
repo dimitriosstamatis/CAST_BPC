@@ -1,0 +1,204 @@
+<div class="container">
+    <div class="header">
+        <h2>Losses</h2>
+        <div class="search-filter-container">
+            <div class="search-box">
+                <input type="text" placeholder="Search losses..." [(ngModel)]="searchQuery"
+                    (input)="updateSearchQuery(searchQuery)">
+            </div>
+            <div class="sort-dropdown">
+                <select [(ngModel)]="sortOption" (change)="updateSortOption(sortOption)">
+                    <option value="newest">Newest</option>
+                    <option value="created">Created Date</option>
+                    <option value="updated">Updated Date</option>
+                    <option value="name">Name</option>
+                </select>
+            </div>
+            <button class="add-button" (click)="openModal()">+ Add Loss</button>
+        </div>
+    </div>
+
+    <div class="losses-list" *ngIf="(filteredLosses$ | async)?.length">
+        <div class="loss-card" *ngFor="let loss of filteredLosses$ | async">
+            <div class="loss-header">
+                <h3>{{ loss.name }}</h3>
+            </div>
+            <p class="loss-description">{{ loss.description }}</p>
+            <div class="loss-meta">
+                <small>Project: {{ getProjectName(loss.projectId) }}</small>
+                <small>Created: {{ loss.createdAt | date:'short' }}</small>
+            </div>
+            <div class="loss-relations" *ngIf="loss.hazards && loss.hazards.length > 0">
+                <strong>Related Hazards:</strong>
+                <span class="tag" *ngFor="let hazard of loss.hazards">{{ hazard.name }}</span>
+            </div>
+            <div class="loss-actions">
+                <button class="view-button" (click)="viewLossDetails(loss)">View</button>
+                <button class="edit-button" (click)="editLoss(loss)">Edit</button>
+                <button class="delete-button" (click)="deleteLoss(loss)">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="empty-state" *ngIf="!(filteredLosses$ | async)?.length">
+        <p>No losses found. Add a new loss to get started.</p>
+    </div>
+
+    <!-- Add/Edit Loss Modal -->
+    <div class="modal" *ngIf="showModal$ | async">
+        <div class="modal-backdrop" (click)="closeModal()"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>{{ (editingLoss$ | async) ? 'Edit Loss' : 'Add New Loss' }}</h3>
+                <button class="close-button" (click)="closeModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <form [formGroup]="lossForm" (ngSubmit)="saveLoss()">
+                    <div class="form-group">
+                        <label for="lossName">Loss Name</label>
+                        <input type="text" id="lossName" formControlName="name" placeholder="Enter loss name">
+                        <div class="error-message"
+                            *ngIf="lossForm.get('name')?.invalid && lossForm.get('name')?.touched">
+                            Loss name is required
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="lossDescription">Description</label>
+                        <textarea id="lossDescription" formControlName="description" placeholder="Describe the loss"
+                            rows="4"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="projectId">Project</label>
+                        <select id="projectId" formControlName="projectId" required>
+                            <option [ngValue]="null" disabled>Select a project</option>
+                            <option *ngFor="let project of projects$ | async" [ngValue]="project.id">{{ project.name }}
+                            </option>
+                        </select>
+                        <div class="error-message"
+                            *ngIf="lossForm.get('projectId')?.invalid && lossForm.get('projectId')?.touched">
+                            Please select a project.
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Related Hazards</label>
+                        <div class="checkbox-list" *ngIf="projectHazards$ | async as projectHazards; else noProject">
+                            <label class="checkbox-row" *ngFor="let hazard of projectHazards">
+                                <input type="checkbox"
+                                    [checked]="isHazardSelected(hazard.id)"
+                                    (change)="toggleHazardId(hazard.id, $event)">
+                                <span>{{ hazard.name }}</span>
+                            </label>
+                            <p *ngIf="!projectHazards.length" class="muted">
+                                No hazards yet for this project.
+                            </p>
+                        </div>
+                        <ng-template #noProject>
+                            <p class="muted">Select a project to see its hazards.</p>
+                        </ng-template>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-cancel" (click)="closeModal()">Cancel</button>
+                <button type="submit" class="btn btn-primary" [disabled]="lossForm.invalid" (click)="saveLoss()">
+                    {{ (editingLoss$ | async) ? 'Update' : 'Create' }}
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loss Details Modal -->
+    <div class="modal" *ngIf="showDetailsModal$ | async">
+        <div class="modal-backdrop" (click)="closeDetailsModal()"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Loss Details</h3>
+                <button class="close-button" (click)="closeDetailsModal()">×</button>
+            </div>
+            <div class="modal-body" *ngIf="selectedLoss$ | async as selectedLoss">
+                <div class="detail-group">
+                    <h4>Name</h4>
+                    <p>{{ selectedLoss.name }}</p>
+                </div>
+                <div class="detail-group">
+                    <h4>Description</h4>
+                    <p>{{ selectedLoss.description }}</p>
+                </div>
+                <div class="detail-group">
+                    <h4>Project</h4>
+                    <p>{{ getProjectName(selectedLoss.projectId) }}</p>
+                </div>
+                <div class="detail-group" *ngIf="selectedLoss.hazards && selectedLoss.hazards.length > 0">
+                    <h4>Related Hazards</h4>
+                    <div class="hazards-list">
+                        <div class="hazard-item" *ngFor="let hazard of selectedLoss.hazards">
+                            <strong>{{ hazard.name }}</strong>
+                            <p>{{ hazard.description }}</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="detail-group">
+                    <h4>Created At</h4>
+                    <p>{{ selectedLoss.createdAt | date:'medium' }}</p>
+                </div>
+                <div class="detail-group">
+                    <h4>Updated At</h4>
+                    <p>{{ selectedLoss.updatedAt | date:'medium' }}</p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-cancel" (click)="closeDetailsModal()">Close</button>
+                <button class="btn btn-primary" (click)="onEditSelectedLoss()">Edit</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div class="modal" *ngIf="showDeleteModal && lossToDelete">
+        <div class="modal-backdrop" (click)="cancelDeleteLoss()"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Confirm Deletion</h3>
+                <button class="close-button" (click)="cancelDeleteLoss()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to delete this loss?</p>
+                <p>
+                    <strong>{{ lossToDelete.name }}</strong>
+                </p>
+                <div class="warning-text">This action cannot be undone.</div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-cancel" (click)="cancelDeleteLoss()">Cancel</button>
+                <button class="btn btn-danger" (click)="confirmDeleteLoss()">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <ng-container *ngIf="showToast$ | async">
+        <div class="toast show">
+            <div class="toast-content">
+                <ng-container *ngIf="toastMessage$ | async as message">
+                    <div class="toast-icon"
+                        [ngClass]="{ 'success': message.includes('success'), 'error': message.includes('error') }">
+                        <span *ngIf="message.includes('success')">✓</span>
+                        <span *ngIf="message.includes('error')">✗</span>
+                    </div>
+                    <div class="toast-message">{{ message }}</div>
+                </ng-container>
+            </div>
+        </div>
+    </ng-container>
+
+    <!-- Loading Overlay -->
+    <ng-container *ngIf="loading$ | async">
+        <div class="loading-overlay">
+            <div class="loading-spinner"></div>
+            <p>Loading...</p>
+        </div>
+    </ng-container>
+</div>

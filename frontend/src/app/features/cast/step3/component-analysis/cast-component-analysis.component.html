@@ -1,0 +1,163 @@
+<div class="container">
+    <div class="header">
+        <h2>Component Analysis</h2>
+        <app-step-status *ngIf="projectId" [projectId]="projectId" [step]="castStep"></app-step-status>
+    </div>
+
+    <div class="loading-state" *ngIf="loading$ | async">
+        <p>Loading...</p>
+    </div>
+
+    <div class="layout" *ngIf="!(loading$ | async)">
+        <aside class="component-list">
+            <div class="component-list-header">
+                <span class="title">Components</span>
+                <span class="count-badge">{{ (components$ | async)?.length }}</span>
+            </div>
+
+            <div class="component-list-body">
+                <div class="component-row" *ngFor="let item of components$ | async" [class.selected]="item.node.id === selectedComponentId"
+                    (click)="selectComponent(item.node.id)">
+                    <span class="name">{{ item.node.name }}</span>
+                    <span class="status" [class.analyzed]="item.status === 'ANALYZED'">{{ item.status }}</span>
+                </div>
+
+                <div class="empty-state" *ngIf="!(components$ | async)?.length">
+                    <p>No components found. Add nodes in the control structure first.</p>
+                </div>
+            </div>
+        </aside>
+
+        <section class="detail-pane">
+            <ng-container *ngIf="selectedItem$ | async as selected; else emptyState">
+                <div class="detail-header">
+                    <h3>{{ selected.node.name }}</h3>
+                    <span class="status" [class.analyzed]="selected.status === 'ANALYZED'">{{ selected.status }}</span>
+                    <button class="edit-button" (click)="openEditModal(selected)">Edit</button>
+                </div>
+
+                <div class="detail-section">
+                    <h4>Safety-related Responsibility</h4>
+                    <div class="item-list" *ngIf="selected.analysis?.responsibilities?.length; else noResponsibilities">
+                        <div class="item-card" *ngFor="let r of selected.analysis?.responsibilities">
+                            <strong>{{ r.name }}</strong>
+                            <p *ngIf="r.description">{{ r.description }}</p>
+                        </div>
+                    </div>
+                    <ng-template #noResponsibilities>
+                        <p class="empty-hint">None recorded yet.</p>
+                    </ng-template>
+                </div>
+
+                <div class="detail-section">
+                    <h4>Contributions to Hazardous State</h4>
+                    <div class="item-list" *ngIf="selected.analysis?.contributions?.length; else noContributions">
+                        <div class="item-card" *ngFor="let c of selected.analysis?.contributions">
+                            <strong>{{ c.title }}</strong>
+                            <p *ngIf="c.description">{{ c.description }}</p>
+                        </div>
+                    </div>
+                    <ng-template #noContributions>
+                        <p class="empty-hint">None recorded yet.</p>
+                    </ng-template>
+                </div>
+
+                <div class="detail-section">
+                    <h4>Process Model Flaws</h4>
+                    <div class="item-list" *ngIf="selected.analysis?.processModelFlaws?.length; else noFlaws">
+                        <div class="item-card" *ngFor="let f of selected.analysis?.processModelFlaws">
+                            <strong>{{ f.title }}</strong>
+                            <p *ngIf="f.description">{{ f.description }}</p>
+                        </div>
+                    </div>
+                    <ng-template #noFlaws>
+                        <p class="empty-hint">None recorded yet.</p>
+                    </ng-template>
+                </div>
+
+                <div class="detail-section">
+                    <h4>Contextual Factors</h4>
+                    <p *ngIf="selected.analysis?.contextualFactors as factors; else noFactors">{{ factors }}</p>
+                    <ng-template #noFactors>
+                        <p class="empty-hint">None recorded yet.</p>
+                    </ng-template>
+                </div>
+            </ng-container>
+
+            <ng-template #emptyState>
+                <div class="empty-state">
+                    <p>Select a component to view its analysis.</p>
+                </div>
+            </ng-template>
+        </section>
+    </div>
+
+    <!-- Edit Analysis Modal -->
+    <div class="modal" *ngIf="showEditModal">
+        <div class="modal-backdrop" (click)="closeEditModal()"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>{{ (selectedItem$ | async)?.analysis ? 'Edit Analysis' : 'New Analysis' }} — {{ (selectedItem$ | async)?.node?.name }}</h3>
+                <button class="close-button" (click)="closeEditModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <form [formGroup]="analysisForm">
+                    <div class="form-group">
+                        <label for="status">Status</label>
+                        <select id="status" formControlName="status">
+                            <option value="OPEN">Open</option>
+                            <option value="ANALYZED">Analyzed</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Responsibilities</label>
+                        <div formArrayName="responsibilities">
+                            <div class="array-row" *ngFor="let respGroup of responsibilities.controls; let i = index" [formGroupName]="i">
+                                <input type="text" formControlName="name" placeholder="Enter responsibility name">
+                                <input type="text" formControlName="description" placeholder="Describe the responsibility (optional)">
+                                <button type="button" class="remove-button" (click)="removeResponsibility(i)">Remove</button>
+                            </div>
+                        </div>
+                        <button type="button" class="add-row-button" (click)="addResponsibility()">+ Add Responsibility</button>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Contributions</label>
+                        <div formArrayName="contributions">
+                            <div class="array-row" *ngFor="let contribGroup of contributions.controls; let i = index" [formGroupName]="i">
+                                <input type="text" formControlName="title" placeholder="Enter contribution title">
+                                <input type="text" formControlName="description" placeholder="Describe the contribution (optional)">
+                                <button type="button" class="remove-button" (click)="removeContribution(i)">Remove</button>
+                            </div>
+                        </div>
+                        <button type="button" class="add-row-button" (click)="addContribution()">+ Add Contribution</button>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Process Model Flaws</label>
+                        <div formArrayName="processModelFlaws">
+                            <div class="array-row" *ngFor="let flawGroup of processModelFlaws.controls; let i = index" [formGroupName]="i">
+                                <input type="text" formControlName="title" placeholder="Enter flaw title">
+                                <input type="text" formControlName="description" placeholder="Describe the flaw (optional)">
+                                <button type="button" class="remove-button" (click)="removeProcessModelFlaw(i)">Remove</button>
+                            </div>
+                        </div>
+                        <button type="button" class="add-row-button" (click)="addProcessModelFlaw()">+ Add Process Model Flaw</button>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="contextualFactors">Contextual Factors</label>
+                        <textarea id="contextualFactors" formControlName="contextualFactors" rows="4" placeholder="Describe the contextual factors"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-cancel" (click)="closeEditModal()">Cancel</button>
+                <button type="button" class="btn btn-primary" [disabled]="analysisForm.invalid" (click)="saveAnalysis()">
+                    {{ (selectedItem$ | async)?.analysis ? 'Update' : 'Create' }}
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,7 @@
+<div class="step-status" *ngIf="status$ | async as status">
+  <span [class]="badgeClass(status)">{{ badgeLabel(status) }}</span>
+  <label class="done-toggle">
+    <input type="checkbox" [checked]="status === 'done'" (change)="onToggle($event)" />
+    <span>Mark as done</span>
+  </label>
+</div>
